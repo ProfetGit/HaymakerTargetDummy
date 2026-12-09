@@ -6,9 +6,9 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-/** Copied from dev/art/out/ScarecrowMesh.java.txt (dev/art/export.py); change the model there, not here. */
-final class ScarecrowMesh {
-    private ScarecrowMesh() {}
+/** Copied from dev/art/out/DummyMesh.java.txt (dev/art/export.py); change the model there, not here. */
+final class DummyMesh {
+    private DummyMesh() {}
 
     static LayerDefinition create() {
         MeshDefinition mesh = new MeshDefinition();

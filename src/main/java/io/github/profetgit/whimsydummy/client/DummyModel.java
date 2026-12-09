@@ -6,11 +6,11 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
-/** The mesh in its rest pose ({@link ScarecrowMesh}). */
-public final class ScarecrowModel extends EntityModel<LivingEntityRenderState> {
-    public static final ModelLayerLocation LAYER = new ModelLayerLocation(WhimsyDummy.id("scarecrow"), "main");
+/** The mesh in its rest pose ({@link DummyMesh}). */
+public final class DummyModel extends EntityModel<LivingEntityRenderState> {
+    public static final ModelLayerLocation LAYER = new ModelLayerLocation(WhimsyDummy.id("dummy"), "main");
 
-    public ScarecrowModel(ModelPart root) {
+    public DummyModel(ModelPart root) {
         super(root);
     }
 }

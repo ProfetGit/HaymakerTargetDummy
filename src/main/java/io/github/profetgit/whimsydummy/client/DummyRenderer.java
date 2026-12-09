@@ -1,18 +1,18 @@
 package io.github.profetgit.whimsydummy.client;
 
 import io.github.profetgit.whimsydummy.WhimsyDummy;
-import io.github.profetgit.whimsydummy.entity.Scarecrow;
+import io.github.profetgit.whimsydummy.entity.Dummy;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /** The one place that names vanilla's entity render classes, so a port's changes land here. */
-public final class ScarecrowRenderer extends LivingEntityRenderer<Scarecrow, LivingEntityRenderState, ScarecrowModel> {
-    private static final Identifier TEXTURE = WhimsyDummy.id("textures/entity/scarecrow.png");
+public final class DummyRenderer extends LivingEntityRenderer<Dummy, LivingEntityRenderState, DummyModel> {
+    private static final Identifier TEXTURE = WhimsyDummy.id("textures/entity/dummy.png");
 
-    public ScarecrowRenderer(EntityRendererProvider.Context context) {
-        super(context, new ScarecrowModel(context.bakeLayer(ScarecrowModel.LAYER)), 0.5F);
+    public DummyRenderer(EntityRendererProvider.Context context) {
+        super(context, new DummyModel(context.bakeLayer(DummyModel.LAYER)), 0.5F);
     }
 
     @Override
@@ -26,7 +26,7 @@ public final class ScarecrowRenderer extends LivingEntityRenderer<Scarecrow, Liv
     }
 
     @Override
-    protected boolean shouldShowName(Scarecrow entity, double distanceToCameraSq) {
+    protected boolean shouldShowName(Dummy entity, double distanceToCameraSq) {
         return super.shouldShowName(entity, distanceToCameraSq)
             && (entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity);
     }

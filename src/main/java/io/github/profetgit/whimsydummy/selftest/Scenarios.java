@@ -27,7 +27,7 @@ final class Scenarios {
             .waitTicks(10);
     }
 
-    /** Stills of the scarecrow on the flat test world, for the art review; origin is the block it stands in. */
+    /** Stills of the dummy on the flat test world, for the art review; origin is the block it stands in. */
     private static void model(Script s) {
         int[] at = new int[3];
         boolean[] hudToggled = new boolean[1];
@@ -51,9 +51,9 @@ final class Scenarios {
                 command(server, "kill @e[type=!player]");
                 command(server, "fill " + (at[0] - 24) + " " + (at[1] - 1) + " " + (at[2] - 24) + " " + (at[0] + 24) + " "
                     + (at[1] - 1) + " " + (at[2] + 24) + " minecraft:grass_block");
-                command(server, "summon whimsy_dummy:scarecrow " + (at[0] + 0.5) + " " + at[1] + " " + (at[2] + 0.5));
+                command(server, "summon whimsy_dummy:dummy " + (at[0] + 0.5) + " " + at[1] + " " + (at[2] + 0.5));
             });
-        // Camera spots relative to the scarecrow's feet; it faces +z (south).
+        // Camera spots relative to the dummy's feet; it faces +z (south).
         shot(s, at, "model_side", 2.6, 1.3, 0, 1.15);
         s.server(server -> {
             command(server, "setblock " + (at[0] - 2) + " " + at[1] + " " + (at[2] - 1) + " minecraft:hay_block");
@@ -68,17 +68,17 @@ final class Scenarios {
         shot(s, at, "model_ten_blocks", 3.5, 1.9, 9.4, 1.1);
         s.server(server -> command(server, "time set 11500")).waitTicks(40);
         shot(s, at, "model_golden", -1.8, 1.5, 2.4, 1.15);
-        s.check("one scarecrow in the client world", mc -> {
+        s.check("one dummy in the client world", mc -> {
                 int n = 0;
-                for (var e : mc.level.entitiesForRendering()) if (e.getType() == WhimsyDummy.SCARECROW) n++;
-                return n == 1 ? null : n + " scarecrows";
+                for (var e : mc.level.entitiesForRendering()) if (e.getType() == WhimsyDummy.DUMMY) n++;
+                return n == 1 ? null : n + " dummys";
             })
             .run(mc -> {
                 if (hudToggled[0]) mc.gui.hud.toggle();
             });
     }
 
-    /** Puts the spectator's eye at (x, y, z) from the scarecrow's feet, looking at height {@code lookY} on its post. */
+    /** Puts the spectator's eye at (x, y, z) from the dummy's feet, looking at height {@code lookY} on its post. */
     private static void shot(Script s, int[] at, String name, double x, double y, double z, double lookY) {
         s.server(server -> {
                 var p = server.getPlayerList().getPlayers().getFirst();

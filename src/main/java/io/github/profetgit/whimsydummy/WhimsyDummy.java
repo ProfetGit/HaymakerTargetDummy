@@ -1,6 +1,6 @@
 package io.github.profetgit.whimsydummy;
 
-import io.github.profetgit.whimsydummy.entity.Scarecrow;
+import io.github.profetgit.whimsydummy.entity.Dummy;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 public final class WhimsyDummy implements ModInitializer {
     public static final String ID = "whimsy_dummy";
     public static final Logger LOG = LoggerFactory.getLogger("Whimsy Dummy");
-    public static EntityType<Scarecrow> SCARECROW;
+    public static EntityType<Dummy> DUMMY;
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(ID, path);
@@ -26,14 +26,14 @@ public final class WhimsyDummy implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id("scarecrow"));
-        SCARECROW = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
-            EntityType.Builder.<Scarecrow>of(Scarecrow::new, MobCategory.MISC)
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id("dummy"));
+        DUMMY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
+            EntityType.Builder.<Dummy>of(Dummy::new, MobCategory.MISC)
                 .noLootTable()
                 .sized(0.8F, 2.1F)
                 .clientTrackingRange(4)
                 .build(key));
-        FabricDefaultAttributeRegistry.register(SCARECROW, LivingEntity.createLivingAttributes());
+        FabricDefaultAttributeRegistry.register(DUMMY, LivingEntity.createLivingAttributes());
         LOG.info("Whimsy Dummy loaded");
     }
 }

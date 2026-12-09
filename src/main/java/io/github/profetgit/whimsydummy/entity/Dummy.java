@@ -7,9 +7,9 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
-/** The scarecrow: stands where it is put, with its body facing where the entity faces. */
-public final class Scarecrow extends LivingEntity {
-    public Scarecrow(EntityType<? extends Scarecrow> type, Level level) {
+/** The dummy: stands where it is put, with its body facing where the entity faces. */
+public final class Dummy extends LivingEntity {
+    public Dummy(EntityType<? extends Dummy> type, Level level) {
         super(type, level);
     }
 

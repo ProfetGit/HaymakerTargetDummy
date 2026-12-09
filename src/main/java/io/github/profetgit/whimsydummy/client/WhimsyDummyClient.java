@@ -13,8 +13,8 @@ public final class WhimsyDummyClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        ModelLayerRegistry.registerModelLayer(ScarecrowModel.LAYER, ScarecrowMesh::create);
-        EntityRenderers.register(WhimsyDummy.SCARECROW, ScarecrowRenderer::new);
+        ModelLayerRegistry.registerModelLayer(DummyModel.LAYER, DummyMesh::create);
+        EntityRenderers.register(WhimsyDummy.DUMMY, DummyRenderer::new);
         LOG.info("Whimsy Dummy client loaded");
     }
 }
