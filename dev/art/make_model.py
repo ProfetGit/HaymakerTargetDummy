@@ -1,33 +1,33 @@
-"""Scarecrow blockout spec -> model_spec.json (dev/art/bb_build.js turns it into scarecrow.bbmodel in Blockbench).
+"""Dummy (option B: head sack on body sack, peg arms) -> model_spec.json (bb_build.js) + out/layout.lua (paint.lua).
 
-Units: 16 per block, y up, origin at the ground below the post (the entity position), front = -z (north face).
-Blockbench space is the game's model space turned 180 deg about z (x and y negated), so the entity's LEFT side is -x here.
-Every cube has whole-unit SIZE (positions may sit on half units): box UV at 1 texture px per unit = 16 px per block. Material = name prefix before '_'.
-Bones: root > post, body > (head > hat), left_arm, right_arm, left_leg, right_leg. Tilted straw pieces
-are cubes with their own z rotation (export.py turns each into a child part). Pivots are the swing points:
-root/post at the post base for sway, body at the waist centre for the crit spin, arms at the shoulders, legs at the hips.
-"""
+16 units per block, y up from the ground, front = -z; the entity's left is -x. Whole-unit cube sizes (positions may sit
+on halves), box UV at 1 px per unit. Material = name prefix. The sacks are rounded by chamfer slabs that never overlap
+(a full-depth middle, then side slabs that get shorter and shallower), so no two faces share a plane.
+Bones: post (static plinth); root (pivot on the ground: sway and spin) > stick, body > (head > tuft), arms."""
 import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
-TEX = (128, 128)
+TEX = (256, 128)
 
 
-def cube(name, frm, to, rz=0, at=None):
+def cube(name, frm, to, rot=None, at=None):
     c = {"name": name, "from": list(frm), "to": list(to)}
-    if rz:
-        c["rot"], c["origin"] = [0, 0, rz], list(at)
+    if rot:
+        c["rot"], c["origin"] = list(rot), list(at)
     return c
 
 
-def side(s):
-    """Arm / leg cubes for one side; s = +1 for the entity's right (+x), -1 for its left (-x). x is mirrored and a z
-    rotation changes sign with it, so a positive rz always means "toward the sky" on an arm and "outward" on a leg."""
-    def box(name, x0, x1, y0, y1, z0, z1, rz=0, at=None):
-        lo, hi = sorted((s * x0, s * x1))
-        return cube(name, (lo, y0, z0), (hi, y1, z1), rz * s, None if at is None else (s * at[0], at[1], at[2]))
-    return box
+def box(name, hw, y0, y1, hd):
+    return cube(name, (-hw, y0, -hd), (hw, y1, hd))
+
+
+def pair(name, x0, x1, y0, y1, hd):
+    return [cube(name + "_l", (-x1, y0, -hd), (-x0, y1, hd)), cube(name + "_r", (x0, y0, -hd), (x1, y1, hd))]
+
+
+def stalk(name, x, y, z, length, rz=0, rx=0):
+    return cube("straw_" + name, (x - 0.5, y, z - 0.5), (x + 0.5, y + length, z + 0.5), (rx, 0, rz), (x, y, z))
 
 
 def groups():
@@ -36,101 +36,75 @@ def groups():
     def bone(name, pivot, parent, cubes, rot=None):
         g.append({"name": name, "pivot": pivot, "parent": parent, "cubes": cubes, **({"rot": rot} if rot else {})})
 
-    bone("root", [0, 0, 0], None, [])
-    bone("post", [0, 0, 0], "root", [
-        cube("wood_foot_x", (-6, 0, -2), (6, 2, 2)),
-        cube("wood_foot_n", (-2, 0, -6), (2, 2, -2)),
-        cube("wood_foot_s", (-2, 0, 2), (2, 2, 6)),
-        cube("wood_post", (-2, 2, -2), (2, 24, 2)),
-        cube("rope_post", (-2.5, 11, -2.5), (2.5, 13, 2.5)),
-    ])
-    bone("body", [0, 13, 0], "root", [
-        cube("burlap_hips", (-6, 13, -3), (6, 14, 3)),
-        cube("rope_belt", (-5.5, 14, -3.5), (5.5, 15, 3.5)),
-        cube("burlap_chest", (-6, 15, -4), (6, 20, 4)),
-        cube("rope_neck", (-3.5, 20, -3.5), (3.5, 21, 3.5)),
-        # one rigid crossbar through chest and sleeves, rope lashed at both ends and crossed on the back
-        cube("wood_crossbar", (-20, 15.5, -1), (20, 17.5, 1)),
-        cube("rope_barend_l", (-18, 15, -1.5), (-17, 18, 1.5)),
-        cube("rope_barend_r", (17, 15, -1.5), (18, 18, 1.5)),
-        cube("rope_x_a", (-4, 16.5, 3.5), (4, 17.5, 4.5), 35, (0, 17, 4)),
-        cube("rope_x_b", (-4, 16.5, 3.25), (4, 17.5, 4.25), -35, (0, 17, 3.75)),
-        # neck straw: one strand over each shoulder, two down the chest
-        cube("straw_neck_l", (-7.5, 20, -1.5), (-3.5, 21, -0.5), 22.5, (-3.5, 20.5, -1)),
-        cube("straw_neck_r", (3.5, 20, -1.5), (7.5, 21, -0.5), -22.5, (3.5, 20.5, -1)),
-        cube("straw_bib_l", (-2.5, 17, -5), (-1.5, 20, -4), -22.5, (-2, 20, -4.5)),
-        cube("straw_bib_r", (2, 17, -5), (3, 20, -4), 22.5, (2.5, 20, -4.5)),
-    ])
-    bone("head", [0, 21, 0], "body", [
-        cube("burlap_head", (-4.5, 21, -4.5), (4.5, 29, 4.5)),
-        cube("burlap_nose", (-0.5, 23, -5.5), (0.5, 25, -4.5)),
-    ], [0, 0, 5])
-    bone("hat", [0, 28.5, 0], "head", [
-        cube("straw_brim", (-8, 28, -8), (8, 30, 8)),
-        cube("straw_crown", (-4, 30, -4), (4, 34, 4)),
-        cube("straw_sprig", (4, 30.5, -1), (6, 31.5, 0), 22.5, (4, 31, -0.5)),
-        # ragged brim: short straw ends of different lengths poking out of the edge
-        cube("straw_tab_a", (-9, 28, -6), (-8, 29, -4)),
-        cube("straw_tab_b", (-9, 29, 2), (-8, 30, 3)),
-        cube("straw_tab_c", (8, 28, -3), (9, 29, -2)),
-        cube("straw_tab_d", (8, 28, 3), (10, 29, 5)),
-        cube("straw_tab_e", (-5, 28, -9), (-3, 29, -8)),
-        cube("straw_tab_f", (3, 29, -9), (4, 30, -8)),
-        cube("straw_tab_g", (-2, 28, 8), (0, 29, 10)),
-        cube("straw_tab_h", (5, 29, 8), (6, 30, 9)),
-    ], [0, 0, -10])
-    # arms: sleeve 6, narrow wrist 3x3, straw flaring to 5x4, crossbar end 5 px past it; straw strands fan off the flare
-    droop = {"left": -8, "right": -5}
-    strands = {
-        "left": lambda b: [b("straw_left_up", 14.5, 17.5, 18.5, 19.5, -1, 0, 22.5, (15, 19, -0.5)),
-                           b("straw_left_down", 14.5, 17.5, 14.5, 15.5, 0, 1, -22.5, (15, 15, 0.5)),
-                           b("straw_left_front", 14.5, 16.5, 16, 17, -2.5, -1.5, -22.5, (15, 16.5, -2))],
-        "right": lambda b: [b("straw_right_up", 14.5, 16.5, 18.5, 19.5, 0, 1, 45, (15, 19, 0.5)),
-                            b("straw_right_down", 14.5, 17.5, 14.5, 15.5, -1, 0, -22.5, (15, 15, -0.5)),
-                            b("straw_right_front", 14.5, 17.5, 17, 18, -2.5, -1.5, 22.5, (15, 17.5, -2))],
-    }
+    bone("post", [0, 0, 0], None, [box("wood_plinth", 5, 0, 2, 5)])
+    bone("root", [0, 0, 0], None, [box("wood_post", 2, 2, 8, 2)])
+    bone("body", [0, 8, 0], "root", [
+        box("sack_foot", 5, 7, 8, 5),
+        # flat front for the target; the back and both flanks round off in 1-2 px steps
+        cube("sack_mid", (-7, 8, -8), (7, 20, 7)),
+        cube("sack_back", (-6, 9, 7), (6, 19, 8)), cube("sack_backb", (-4, 11, 8), (4, 17, 9)),
+        *pair("sack_side", 7, 8, 9, 19, 7), *pair("sack_flank", 8, 9, 10, 18, 6), *pair("sack_bulge", 9, 10, 11, 17, 4),
+        stalk("s0", -9.5, 13, 3, 4, 65, 25), stalk("s1", 9.5, 15, -2, 3, -75, -20), stalk("s2", 3, 17.5, 8, 4, -15, 65),
+        box("sack_shoulder", 5, 20, 21, 6),
+        box("rope_neck", 4, 21, 23, 4),
+        # knot at the front of the neck, its one short end hanging beside the target
+        cube("rope_knot", (2, 21, -5), (5, 23, -4)),
+        cube("rope_end", (4, 19, -7), (5, 22, -6)),
+        # straw: out of the collar and out of the bottom hem
+        stalk("n0", -4, 21.5, -2, 4, 70, -25), stalk("n1", 4, 21.5, -2, 4, -75, -20), stalk("n2", -4, 21.5, 2, 4, 80, 25),
+        stalk("n3", 4, 21.5, 2, 4, -65, 20), stalk("n4", 2, 22, -4, 3, -35, -70),
+        stalk("h0", -6, 8.5, -4, 3, 140, -15), stalk("h1", 6, 8.5, 3, 3, -140, 15), stalk("h2", -2, 8, -6, 2, 160, -40),
+        stalk("h3", 4, 8, -6, 2, -150, -40), stalk("h4", 2, 8, 6, 2, -160, 40)])
+    bone("head", [0, 22, 0], "body", [
+        box("sack_chin", 4, 23, 24, 4),
+        box("sack_head", 5, 24, 32, 5), *pair("sack_cheek", 5, 6, 25, 31, 4),
+        box("sack_crown", 4, 32, 33, 4),
+        box("rope_top", 3, 33, 34, 3),
+        box("sack_topknot", 2, 34, 35, 2)])
+    bone("tuft", [0, 35, 0], "head", [
+        # messy and low: seven sticks splayed to about 60 degrees, two of them flopped over the side
+        stalk("t0", 0, 35, 0, 4, -9, 12), stalk("t1", -1, 35, -1, 4, 38, -18), stalk("t2", 1, 35, 0, 3, -55, 6),
+        stalk("t3", -1, 35, 1, 3, 58, 24), stalk("t4", 1, 35, -1, 3, -26, -42),
+        stalk("t5", -1.5, 34.5, 0, 4, 108, 14), stalk("t6", 1.5, 34.5, 1, 3, -118, 20)])
+    # arms: straw cuff, wooden peg, turned knob; the whole bone is raised 12 degrees at the shoulder
     for name, s in (("left", -1), ("right", 1)):
-        b = side(s)
-        bone(f"{name}_arm", [6 * s, 17, 0], "body", [
-            b(f"burlap_{name}_sleeve", 6, 12, 15, 19, -2, 2),
-            b(f"straw_{name}_wrist", 12, 13, 15.5, 18.5, -1.5, 1.5),
-            b(f"straw_{name}_flare", 13, 16, 14.5, 19.5, -2, 2),
-            *strands[name](b),
-        ], [0, 0, droop[name] * s])
-    for name, s in (("left", -1), ("right", 1)):
-        b = side(s)
-        bone(f"{name}_leg", [5.5 * s, 13, 0], "body", [
-            b(f"pants_{name}_leg", 4, 7, 7, 13, -2, 2),
-            b(f"leather_{name}_boot", 4, 8, 4, 7, -4, 2),
-            b(f"straw_{name}_ankle", 6.25, 7.25, 6.5, 8.5, -1, 0, 22.5, (6.75, 8.5, -0.5)),
-            b(f"straw_{name}_shin", 4.5, 5.5, 6.5, 8.5, -2.5, -1.5, -22.5, (5, 8.5, -2)),
-        ], [0, 0, (5 if name == "right" else 6) * s])
+        def at(x0, x1, y0, y1, hd):
+            lo, hi = sorted((s * x0, s * x1))
+            return (lo, y0, -hd), (hi, y1, hd)
+        bone(name + "_arm", [8 * s, 17, 0], "body", [
+            cube(f"straw_{name}_cuff", *at(9, 11, 15, 19, 2)),
+            cube(f"wood_{name}_peg", *at(11, 15, 15.5, 18.5, 1.5)),
+            cube(f"wood_{name}_knob", *at(15, 17, 15, 19, 2)),
+            stalk(name + "_up", 10 * s, 18.5, 1, 5, -50 * s), stalk(name + "_dn", 10 * s, 15.5, -1, 4, -128 * s)], [0, 0, 12 * s])
     return g
 
 
-def pack(groups):
-    cubes = [c for g in groups for c in g["cubes"]]
-    for c in cubes:
-        w, h, d = (c["to"][i] - c["from"][i] for i in range(3))
-        c["dims"] = [w, h, d]
-        c["fw"], c["fh"] = 2 * (d + w), d + h
-    cubes.sort(key=lambda c: -c["fh"])
+def pack(cubes):
+    for k in cubes:
+        dims = [k["to"][i] - k["from"][i] for i in range(3)]
+        assert all(float(v).is_integer() and v > 0 for v in dims), (k["name"], dims)
+        k["dims"] = [int(v) for v in dims]
     x = y = rowh = 0
-    for c in cubes:
-        if x + c["fw"] > TEX[0]:
+    for k in sorted(cubes, key=lambda k: (-(k["dims"][1] + k["dims"][2]), -k["dims"][0])):
+        w, h, d = k["dims"]
+        fw, fh = 2 * (d + w), d + h
+        if x + fw > TEX[0]:
             x, y, rowh = 0, y + rowh, 0
-        c["uv"] = [x, y]
-        x += c["fw"]
-        rowh = max(rowh, c["fh"])
-    assert y + rowh <= TEX[1], (y, rowh)
+        k["uv"] = [x, y]
+        x += fw
+        rowh = max(rowh, fh)
+    assert y + rowh <= TEX[1], y + rowh
     return y + rowh
 
 
 if __name__ == "__main__":
     gs = groups()
-    used = pack(gs)
-    for g in gs:
-        for c in g["cubes"]:
-            assert all(float(v).is_integer() for v in c["dims"]), c["name"]
+    cubes = [c for g in gs for c in g["cubes"]]
+    used = pack(cubes)
     (HERE / "model_spec.json").write_text(json.dumps({"texture": list(TEX), "groups": gs}, indent=1))
-    print("cubes", sum(len(g["cubes"]) for g in gs), "texture rows used", used, "of", TEX[1])
+    (HERE / "out").mkdir(exist_ok=True)
+    (HERE / "out/layout.lua").write_text("return {w=%d, h=%d,\n" % TEX + "".join(
+        '{name="%s",u=%d,v=%d,w=%d,h=%d,d=%d,x0=%s,x1=%s,y1=%s,z0=%s},\n' % (
+            k["name"], *k["uv"], *k["dims"], k["from"][0], k["to"][0], k["to"][1], k["from"][2]) for k in cubes) + "}\n")
+    top = max(c["to"][1] for c in cubes if c["name"].startswith("sack"))
+    print("cubes", len(cubes), "rows", used, "of", TEX[1], "sack top", top)
