@@ -23,9 +23,9 @@ local function clamp(k, n) return math.max(1, math.min(n, k)) end
 
 -- face grids on the 10x8 front of the head (columns 0..9, rows 0..7): # ink, o soft ink, * glint
 local FACES = {
-  dummy = {"..........", ".#.#..#.#.", "..#....#..", ".#.#..#.#.", "..........", "..........", "..######..", ".........."},
-  dummy_buttons = {"..........", ".*#o..*#o.", ".###..###.", ".o#o..o#o.", "..........", "..........", "..........", ".........."},
-  dummy_determined = {"..........", "..........", "..##..##..", "..##..##..", "..........", "..........", "...####...", ".........."},
+  dummy = {"..........", "..#....#..", ".###..###.", "..#....#..", "..........", "...o..o...", "..######..", "...o..o..."},
+  dummy_x = {"..........", ".#.#..#.#.", "..#....#..", ".#.#..#.#.", "..........", "...o..o...", "..######..", "...o..o..."},
+  dummy_lids = {"..........", "..........", ".###..###.", "..##..##..", "..........", "...o..o...", "..######..", "...o..o..."},
 }
 
 local function paint(face)
@@ -63,7 +63,13 @@ local function paint(face)
           end
           k = clamp(k, 5)
           col = SACK[k]
-          if (X + Y) % 2 == 0 and WEAVE[k] and not (c.name == "sack_head" and fname == "front") then col = WEAVE[k] end
+          if (X + Y) % 2 == 0 and WEAVE[k] then col = WEAVE[k] end
+          if c.name == "sack_head" and fname == "front" then
+            -- coarse burlap on the face: darker pulled threads and a few lighter ones
+            if (i * 3 + j * 5) % 7 == 0 then col = SACK[clamp(k - 1, 5)]
+            elseif (i * 5 + j * 2) % 11 == 3 then col = SACK[clamp(k + 1, 5)]
+            elseif (i == 0 or i == fw - 1) and j % 2 == 1 then col = SACK[clamp(k - 1, 5)] end
+          end
           -- a lighter band of straw showing through near the top, on the flanks and back
           if side and fname ~= "front" and c.y1 <= 20 and (Y == 17) then col = SACK[5] end
           if side and fname ~= "front" and c.y1 <= 20 and (Y == 16) and (X % 3 ~= 0) then col = STRAW[3] end
@@ -154,7 +160,7 @@ local function paint(face)
         for j, row in ipairs(FACES[face]) do
           for i = 1, #row do
             local ch = row:sub(i, i)
-            local col = ch == "#" and INK or ch == "o" and INK2 or ch == "*" and GLINT or nil
+            local col = ch == "#" and INK or ch == "o" and INK2 or ch == "*" and GLINT or ch == "d" and DENIM[1] or ch == "D" and DENIM[2] or ch == "l" and DENIM[3] or nil
             if col then put(faces.front, i - 1, j - 1, col) end
           end
         end
@@ -168,5 +174,5 @@ local function paint(face)
   spr:saveCopyAs(out .. face .. ".png")
   spr:close()
 end
-for _, face in ipairs({"dummy", "dummy_buttons", "dummy_determined"}) do paint(face) end
+for _, face in ipairs({"dummy", "dummy_x", "dummy_lids"}) do paint(face) end
 print("painted", #L, "cubes")

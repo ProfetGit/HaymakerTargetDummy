@@ -1,4 +1,15 @@
 {
   "whimsy_dummy.name": "Whimsy Dummy",
-  "entity.whimsy_dummy.dummy": "Dummy"
+  "entity.whimsy_dummy.dummy": "Dummy",
+  "item.whimsy_dummy.dummy": "Dummy",
+  "whimsy_dummy.tagline": "Hit it as hard as you like",
+  "whimsy_dummy.group.look": "Look",
+  "whimsy_dummy.preset.default": "Default",
+  "whimsy_dummy.setting.eyes": "Eyes",
+  "whimsy_dummy.setting.eyes.desc": "The face every dummy has on your screen.",
+  "whimsy_dummy.eyes.cross": "Stitches",
+  "whimsy_dummy.eyes.x": "X eyes",
+  "whimsy_dummy.eyes.lids": "Heavy lids",
+  "whimsy_dummy.setting.numberSize": "Number size",
+  "whimsy_dummy.setting.numberSize.desc": "How big the damage numbers are."
 }

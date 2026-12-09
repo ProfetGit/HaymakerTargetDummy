@@ -3,6 +3,9 @@
   "minVersion": "0.8",
   "package": "io.github.profetgit.whimsydummy.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerMixin"
+  ],
   "client": [
     "MinecraftMixin"
   ],

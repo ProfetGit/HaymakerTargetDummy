@@ -41,7 +41,8 @@
         }
       ],
       "mp": [
-        "join"
+        "join",
+        "hits"
       ]
     },
     "release": {
@@ -55,7 +56,8 @@
         }
       ],
       "mp": [
-        "join"
+        "join",
+        "hits"
       ]
     }
   },
@@ -110,6 +112,48 @@
           {
             "wait": "Guest joined the game",
             "timeout": 240
+          }
+        ]
+      },
+      "hits": {
+        "clients": [
+          {
+            "user": "Host",
+            "role": "host",
+            "seconds": 240,
+            "vars": {
+              "mode": "mp"
+            }
+          },
+          {
+            "user": "Guest",
+            "role": "guest",
+            "seconds": 240,
+            "after": "Host joined the game",
+            "vars": {
+              "mode": "mp"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "wait": "Guest joined the game",
+            "timeout": 300
+          },
+          {
+            "sleep": 8,
+            "send": [
+              "gamerule spawn_mobs false",
+              "tp Guest Host",
+              "execute at Host run summon whimsy_dummy:dummy ~2 ~ ~"
+            ]
+          },
+          {
+            "sleep": 3,
+            "send": [
+              "damage @e[type=whimsy_dummy:dummy,limit=1] 7",
+              "damage @e[type=whimsy_dummy:dummy,limit=1] 100000"
+            ]
           }
         ]
       }

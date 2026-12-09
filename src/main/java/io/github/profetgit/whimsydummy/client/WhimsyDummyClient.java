@@ -1,8 +1,18 @@
 package io.github.profetgit.whimsydummy.client;
 
+import io.github.profetgit.profetsettings.ProfetSettings;
+import io.github.profetgit.whimsydummy.Config;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
+import io.github.profetgit.whimsydummy.entity.Dummy;
+import io.github.profetgit.whimsydummy.net.HitPayload;
+import java.util.function.Consumer;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,11 +20,32 @@ import org.slf4j.LoggerFactory;
 /** Client entry. */
 public final class WhimsyDummyClient implements ClientModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("Whimsy Dummy");
+    /** Self-test: sees every hit as it arrives. */
+    public static Consumer<HitPayload> received;
 
     @Override
     public void onInitializeClient() {
         ModelLayerRegistry.registerModelLayer(DummyModel.LAYER, DummyMesh::create);
         EntityRenderers.register(WhimsyDummy.DUMMY, DummyRenderer::new);
+        HudPass.register(HitNumbers::draw);
+        ProfetSettings.register(WhimsyDummy.ID, DummySettings::create);
+        ClientPlayNetworking.registerGlobalReceiver(HitPayload.TYPE, (hit, context) -> receive(context.client(), hit));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            Config.pollReload();
+            HitNumbers.tick();
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> HitNumbers.clear());
         LOG.info("Whimsy Dummy client loaded");
+    }
+
+    private static void receive(Minecraft mc, HitPayload hit) {
+        if (received != null) received.accept(hit);
+        if (mc.level == null || mc.player == null) return;
+        // only another player's hit is "theirs": dispensers, mobs and commands count as yours
+        HitNumbers.add(hit, hit.attacker() == mc.player.getId() || !(mc.level.getEntity(hit.attacker()) instanceof Player));
+        if (mc.level.getEntity(hit.dummy()) instanceof Dummy dummy) {
+            Sway.of(dummy).hit(dummy.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false),
+                dummy.getX() - hit.pos().x, dummy.getZ() - hit.pos().z, hit.amount());
+        }
     }
 }

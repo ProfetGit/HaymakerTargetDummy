@@ -51,6 +51,8 @@ public final class SelfTest {
             WhimsyDummyClient.LOG.info("[selftest] step {}/{} screen={}", index, steps == null ? 0 : steps.size(),
                 mc.gui.screen() == null ? null : mc.gui.screen().getClass().getSimpleName());
         }
+        // a multiplayer client joins a server instead of making a world, so it has no title screen to wait for
+        if (steps == null && mode.equals("mp")) steps = Scenarios.watch().steps;
         if (steps == null) {
             if (WARM && keepWorld && mc.level != null) {
                 record("boot", true, "warm client, world kept");
@@ -88,6 +90,10 @@ public final class SelfTest {
                 WhimsyDummyClient.LOG.warn("[selftest] frame write failed: {}", e.toString());
             }
         }));
+    }
+
+    static Path frame(String name) {
+        return Path.of(out, "frames", name, "f000.png");
     }
 
     static boolean capturing() {

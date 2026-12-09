@@ -1,6 +1,11 @@
 package io.github.profetgit.whimsydummy.selftest;
 
 import io.github.profetgit.whimsydummy.WhimsyDummy;
+import io.github.profetgit.whimsydummy.client.WhimsyDummyClient;
+import io.github.profetgit.profetsettings.ProfetSettings;
+import io.github.profetgit.whimsydummy.Config;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 
@@ -16,6 +21,21 @@ final class Scenarios {
         String only = System.getProperty("whimsy_dummy.selftest.scene", "all");
         if (only.equals("all") || only.contains("smoke")) smoke(s);
         if (only.equals("all") || only.contains("model")) model(s);
+        if (only.equals("all") || only.contains("truth")) TruthScene.add(s);
+        if (only.equals("all") || only.contains("rules")) RulesScene.add(s);
+        if (only.equals("all") || only.contains("sway")) LookScenes.sway(s);
+        if (only.equals("all") || only.contains("shader")) LookScenes.shader(s, only.contains("shader"));
+        return s;
+    }
+
+    /** Multiplayer (dev/modtest.json case `hits`): the server console hits a dummy, every client must get the numbers. */
+    static Script watch() {
+        List<Float> got = new ArrayList<>();
+        WhimsyDummyClient.received = hit -> got.add(hit.amount());
+        Script s = new Script();
+        s.until("two hits from the server", 20 * 600, mc -> got.size() >= 2)
+            .waitTicks(100)
+            .check("the server's numbers arrived", mc -> got.equals(List.of(7.0F, 100000.0F)) ? null : got.toString());
         return s;
     }
 
@@ -31,6 +51,7 @@ final class Scenarios {
     private static void model(Script s) {
         int[] at = new int[3];
         boolean[] hudToggled = new boolean[1];
+        int[] scale = new int[1];
         s.run(mc -> {
                 if (!mc.gui.hud.isHidden()) {
                     mc.gui.hud.toggle();
@@ -54,20 +75,46 @@ final class Scenarios {
                 command(server, "summon whimsy_dummy:dummy " + (at[0] + 0.5) + " " + at[1] + " " + (at[2] + 0.5));
             });
         // Camera spots relative to the dummy's feet; it faces +z (south).
-        shot(s, at, "model_side", 2.6, 1.3, 0, 1.15);
+        shot(s, at, "model_side", 3.4, 1.5, 0, 1.2);
         s.server(server -> {
             command(server, "setblock " + (at[0] - 2) + " " + at[1] + " " + (at[2] - 1) + " minecraft:hay_block");
             command(server, "summon minecraft:armor_stand " + (at[0] + 2.5) + " " + at[1] + " " + (at[2] + 0.2)
                 + " {ShowArms:1b}");
         });
-        shot(s, at, "model_front", 0, 1.3, 2.7, 1.15);
-        shot(s, at, "model_back", 0, 1.3, -2.7, 1.15);
-        shot(s, at, "model_three_quarter", 1.8, 1.9, 2.1, 1.1);
-        shot(s, at, "model_three_quarter_left", -1.8, 1.9, 2.1, 1.1);
-        shot(s, at, "model_face", 0.35, 1.7, 1.3, 1.65);
-        shot(s, at, "model_ten_blocks", 3.5, 1.9, 9.4, 1.1);
+        shot(s, at, "model_front", 0, 1.5, 2.5, 1.2);
+        shot(s, at, "model_back", 0, 1.5, -2.5, 1.2);
+        shot(s, at, "model_three_quarter", 1.6, 2.1, 1.95, 1.15);
+        shot(s, at, "model_three_quarter_left", -1.6, 2.1, 1.95, 1.15);
+        shot(s, at, "model_ten_blocks", 3.5, 1.9, 9.4, 1.2);
+        for (String eyes : Config.EYES) {
+            s.run(mc -> Config.get().eyes = eyes);
+            shot(s, at, "model_face_" + eyes, 0.25, 1.85, 1.05, 1.72);
+        }
+        s.run(mc -> {
+                Config.get().eyes = "cross";
+                mc.gui.setScreen(ProfetSettings.screen(null, WhimsyDummy.ID));
+            })
+            .waitTicks(30)
+            .check("settings screen opens", mc -> mc.gui.screen() != null && ProfetSettings.isScreen(mc.gui.screen())
+                ? null : "screen " + mc.gui.screen())
+            .capture("model_settings", 1)
+            .until("model_settings frame written", 200, mc -> !SelfTest.capturing())
+            .run(mc -> {
+                scale[0] = mc.options.guiScale().get();
+                mc.options.guiScale().set(1);
+                mc.resizeGui();
+            })
+            .waitTicks(30)
+            .capture("model_settings_preview", 1)
+            .until("model_settings_preview frame written", 200, mc -> !SelfTest.capturing())
+            .run(mc -> {
+                mc.gui.setScreen(null);
+                mc.options.guiScale().set(scale[0]);
+                mc.resizeGui();
+            });
         s.server(server -> command(server, "time set 11500")).waitTicks(40);
-        shot(s, at, "model_golden", -1.8, 1.5, 2.4, 1.15);
+        shot(s, at, "model_golden", -1.6, 1.7, 2.2, 1.2);
+        shot(s, at, "model_golden_front", 0, 1.5, 2.5, 1.2);
         s.check("one dummy in the client world", mc -> {
                 int n = 0;
                 for (var e : mc.level.entitiesForRendering()) if (e.getType() == WhimsyDummy.DUMMY) n++;
@@ -94,7 +141,7 @@ final class Scenarios {
             .waitTicks(2);
     }
 
-    private static void command(MinecraftServer server, String command) {
+    static void command(MinecraftServer server, String command) {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
     }
 }
