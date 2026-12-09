@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "whimsy_dummy",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "${description}",
+  "authors": [
+    "${author}"
+  ],
+  "contact": {
+    "homepage": "${homepage}"
+  },
+  "license": "LicenseRef-All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.profetgit.whimsydummy.WhimsyDummy"
+    ],
+    "client": [
+      "io.github.profetgit.whimsydummy.client.WhimsyDummyClient"
+    ]
+  },
+  "mixins": [
+    "whimsy_dummy.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader}",
+    "fabric-api": "*",
+    "minecraft": "~${mc}",
+    "java": ">=25"
+  }
+}
