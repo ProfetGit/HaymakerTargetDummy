@@ -1,6 +1,6 @@
 # Whimsy Dummy — PRD
 
-Status: draft (2026-12-09). Mod id `whimsydummy`, package `io.github.profetgit.whimsydummy`. Tracker: `STATUS.md`.
+Status: draft (2026-12-09). Mod id `whimsy_dummy`, package `io.github.profetgit.whimsydummy`. Tracker: `STATUS.md`.
 
 ## 1. Summary
 **Promise:** a goofy scarecrow you can hit as hard as you like: it wobbles, spins and pops back up, and every hit pops out a number you can trust.
@@ -29,7 +29,7 @@ The draft (`docs/draft-v1.md`) was one line. What it left open, and the fix:
 | Plan | Build it; model first in Blockbench, 3 iterations, each more polished; Actions & Stuff vibe, Minecraft trailer look | 2026-12-09 |
 
 My calls, open to veto:
-- Name Whimsy Dummy (id `whimsydummy`). Shortlist: Hay Fella, Scarecrow Dummy. Slug not yet checked on CurseForge.
+- Name Whimsy Dummy (id `whimsy_dummy`). Shortlist: Hay Fella, Scarecrow Dummy. Slug not yet checked on CurseForge.
 - 26.3 Fabric only until 1.0 is good, then a 26.4 port. 1.21.1 and 1.20.1 only if asked.
 - Numbers are drawn by this mod with a copy of the Juicy Numbers Chunky digits (same author, same look), not a dependency.
 - Hits never knock the dummy back or hurt it; it only sways.
@@ -49,7 +49,7 @@ My calls, open to veto:
 ## 5. Features (1.0)
 
 ### 5.1 The dummy
-1. A living entity `whimsydummy:scarecrow`, 0.6 x 1.9 blocks (guess, tune at FC1), named in lang files, `/summon`-able.
+1. A living entity `whimsy_dummy:scarecrow`, 0.6 x 1.9 blocks (guess, tune at FC1), named in lang files, `/summon`-able.
 2. It never dies. Before every hit its health is refilled; the number is the final damage after armour, enchantments, effects, crit and absorption. A hit bigger than the pool (`/damage @e 100000`) still shows its full number and does not kill.
 3. No invulnerability frames by default: two hits in one tick both show. Config `iframes` (default off) gives vanilla's 10-tick window.
 4. No knockback, no pushing by players, mobs or water. A piston can move it. It has gravity; falling shows nothing.
@@ -114,7 +114,7 @@ My calls, open to veto:
 3. Tooltip lists the three actions (place, dress, sneak pick up).
 
 ### 5.8 Config and live tune
-`config/whimsydummy.json`, re-read while the game runs (mtime poll + `Tune.DEFAULTS`, the SnappyBlocks pattern); every guess above is a value; `/whimsydummy tune <key> <value>` for ops. Mod Menu screen for client options. Server rules: iframes, tally on/off. Client options: number size, hearts, mine-only, motion strength, reduce motion (spin becomes a lean, no hat pop, no straw burst).
+`config/whimsy_dummy.json`, re-read while the game runs (mtime poll + `Tune.DEFAULTS`, the SnappyBlocks pattern); every guess above is a value; `/whimsydummy tune <key> <value>` for ops. Mod Menu screen for client options. Server rules: iframes, tally on/off. Client options: number size, hearts, mine-only, motion strength, reduce motion (spin becomes a lean, no hat pop, no straw burst).
 
 ### 5.9 Persisted data
 Gear, held item, name, facing. The tally and numbers are not saved.
