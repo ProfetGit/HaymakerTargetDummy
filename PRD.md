@@ -3,9 +3,9 @@
 Status: draft (2026-12-09). Mod id `whimsy_dummy`, package `io.github.profetgit.whimsydummy`. Tracker: `STATUS.md`.
 
 ## 1. Summary
-**Promise:** a goofy scarecrow you can hit as hard as you like: it wobbles, spins and pops back up, and every hit pops out a number you can trust.
+**Promise:** a goofy hay sack you can hit as hard as you like: it wobbles, spins and pops back up, and every hit pops out a number you can trust.
 
-**The moment (muted, 5 s):** a sword swing sends the scarecrow swaying away, a chunky white number punches out and flies off, then a falling crit spins it all the way round in a puff of straw with a big golden number, and the small tally above its hat reads the damage per second.
+**The moment (muted, 5 s):** a sword swing sends the hay sack swaying away, a chunky white number punches out and flies off, then a falling crit spins it all the way round in a puff of straw with a big golden number, and the small tally above its hat reads the damage per second.
 
 **Edge:** other dummy mods (MmmMmmMmmMmm, Damage Tester) are plain stands that shout numbers. This one is a character: the model is the hero (Actions & Stuff feel, Minecraft-trailer look), authored cartoon motion, straw chips, drawn digits, and strictly honest numbers (the damage a real mob with the same gear would take).
 
@@ -24,7 +24,7 @@ The draft (`docs/draft-v1.md`) was one line. What it left open, and the fix:
 | Topic | Choice | Date |
 |---|---|---|
 | Variant | Wobbly pal: cartoon motion, own chunky numbers, honest damage | 2026-12-09 |
-| Look | Scarecrow | 2026-12-09 |
+| Look | Sack of hay, red target on the tummy, no hat, no legs, no clown (replaces the scarecrow, user) | 2026-12-09 |
 | Extras in 1.0 | DPS tally, dress-up, redstone signal | 2026-12-09 |
 | Plan | Build it; model first in Blockbench, 3 iterations, each more polished; Actions & Stuff vibe, Minecraft trailer look | 2026-12-09 |
 
@@ -64,9 +64,9 @@ My calls, open to veto:
 
 ### 5.2 The model (first job, three iterations)
 1. Built in the shared Blockbench through `tools/Assets/bb.py`, texture in Aseprite, by the `asset-artist` agent. Vanilla look: 16 px per block texel density, no stretched UVs, vanilla palette ramps sampled from vanilla textures, no downscaled pixel art.
-2. Look: wooden post and crossbar, straw-stuffed burlap body with stitched patches, sack head with a stitched smile and button-like eyes, a little straw hat, straw sticking out of the sleeves, boots. Rigid blocky limbs, a chunky confident silhouette readable from 10 blocks. Actions & Stuff vibe, Minecraft trailer look: clean bright colour, a crisp light edge, nothing muddy.
-3. Iteration 1 (blockout): proportions, silhouette, pose, rig bones (body, head, arms, hat, post). Iteration 2 (detail): texture, patches, stitches, straw tufts, face. Iteration 3 (hero polish): colour ramps, lighting read, small details, final face. Each iteration is shown as an in-game render sheet and goes past the `critic` before the user sees it; fix what it rejects first.
-4. Face: two or three face variants at iteration 3 (smile, goofy, smug); the user picks one. Hat is a separate bone so it can pop off.
+2. Look (user, 2026-12-09): a stuffed burlap sack of hay on a post, tied at the top, straw poking out, a red target on the tummy. No hat, no legs, never a clown. A chunky confident silhouette readable from 10 blocks. Actions & Stuff vibe, Minecraft trailer look: clean bright colour, a crisp light edge, nothing muddy. Where this PRD still says scarecrow, hat, legs or boots, read the hay sack; arms are settled by the shape the user picks.
+3. Iteration 1: 2-3 shape and face options on one sheet, the user picks. Iteration 2 (detail): texture, stitches, straw, face. Iteration 3 (hero polish): colour ramps, lighting read, final face. Each iteration goes past the `critic` before the user sees it.
+4. Face: not a clown. Options shown with the shapes; the user picks.
 5. Bones are named and pivoted for the sway (post-base pivot), the crit spin, the hat pop and the dress-up slots.
 6. Works with Fresh Animations Player, EMF/ETF and Iris + Complementary; nothing goes black.
 
