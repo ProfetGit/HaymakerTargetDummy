@@ -1,0 +1,188 @@
+{
+ "texture": [
+  128,
+  128
+ ],
+ "bones": [
+  {
+   "bone": "root",
+   "parent": null,
+   "pivot_bb": [
+    0,
+    0,
+    0
+   ],
+   "pivot_game": [
+    0,
+    0,
+    0
+   ],
+   "rest_rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "cubes": 0
+  },
+  {
+   "bone": "post",
+   "parent": "root",
+   "pivot_bb": [
+    0,
+    0,
+    0
+   ],
+   "pivot_game": [
+    0,
+    0,
+    0
+   ],
+   "rest_rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "cubes": 5
+  },
+  {
+   "bone": "body",
+   "parent": "root",
+   "pivot_bb": [
+    0,
+    13,
+    0
+   ],
+   "pivot_game": [
+    0,
+    -13,
+    0
+   ],
+   "rest_rot_deg": [
+    0,
+    0,
+    0
+   ],
+   "cubes": 13
+  },
+  {
+   "bone": "head",
+   "parent": "body",
+   "pivot_bb": [
+    0,
+    21,
+    0
+   ],
+   "pivot_game": [
+    0,
+    -21,
+    0
+   ],
+   "rest_rot_deg": [
+    0,
+    0,
+    5
+   ],
+   "cubes": 2
+  },
+  {
+   "bone": "hat",
+   "parent": "head",
+   "pivot_bb": [
+    0,
+    28.5,
+    0
+   ],
+   "pivot_game": [
+    0,
+    -28.5,
+    0
+   ],
+   "rest_rot_deg": [
+    0,
+    0,
+    -10
+   ],
+   "cubes": 11
+  },
+  {
+   "bone": "left_arm",
+   "parent": "body",
+   "pivot_bb": [
+    -6,
+    17,
+    0
+   ],
+   "pivot_game": [
+    6,
+    -17,
+    0
+   ],
+   "rest_rot_deg": [
+    0,
+    0,
+    8
+   ],
+   "cubes": 6
+  },
+  {
+   "bone": "right_arm",
+   "parent": "body",
+   "pivot_bb": [
+    6,
+    17,
+    0
+   ],
+   "pivot_game": [
+    -6,
+    -17,
+    0
+   ],
+   "rest_rot_deg": [
+    0,
+    0,
+    -5
+   ],
+   "cubes": 6
+  },
+  {
+   "bone": "left_leg",
+   "parent": "body",
+   "pivot_bb": [
+    -5.5,
+    13,
+    0
+   ],
+   "pivot_game": [
+    5.5,
+    -13,
+    0
+   ],
+   "rest_rot_deg": [
+    0,
+    0,
+    -6
+   ],
+   "cubes": 4
+  },
+  {
+   "bone": "right_leg",
+   "parent": "body",
+   "pivot_bb": [
+    5.5,
+    13,
+    0
+   ],
+   "pivot_game": [
+    -5.5,
+    -13,
+    0
+   ],
+   "rest_rot_deg": [
+    0,
+    0,
+    5
+   ],
+   "cubes": 4
+  }
+ ]
+}

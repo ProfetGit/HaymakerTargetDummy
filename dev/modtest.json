@@ -60,6 +60,18 @@
     }
   },
   "addons": {
+    "shaders": {
+      "profile": {
+        "26.3": "Fabric 26.3"
+      },
+      "mods": [
+        "sodium-*.jar",
+        "iris-*.jar",
+        "fabric-api-*.jar"
+      ],
+      "packs": [],
+      "shaders": true
+    },
     "fa": {
       "profile": {
         "26.3": "Fabric 26.3"
