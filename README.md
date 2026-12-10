@@ -14,7 +14,7 @@
 
 ![Settings](https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/desc/title-settings.webp)
 
-![Sneak with an empty hand to edit the face, weapon pose and numbers. Optional: DPS tally.](https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/settings.webp)
+![Sneak with an empty hand to edit the face, weapon pose and numbers. Optional: DPS tally.](https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/settings-f4e99411.webp)
 
 **Install:** put the jar in the **mods** folder, on your game and on the server. Needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
 
