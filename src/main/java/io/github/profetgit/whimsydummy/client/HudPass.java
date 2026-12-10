@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,16 +52,26 @@ final class HudPass {
             height / (2 * distance * Math.tan(Math.toRadians(camera.getFov()) / 2))};
     }
 
-    /** Outlined text centred on (x, y); returns the half width and half height it covers. */
-    double[] digits(String text, double x, double y, double scale, int rgb, double alpha) {
+    private static final Identifier ICONS = WhimsyDummy.id("textures/gui/number_icons.png");
+    private static final Identifier BURST = WhimsyDummy.id("textures/gui/burst_spark.png");
+    private static final int ICON = 11, BURST_SIZE = 48, BURST_FRAMES = 6;
+
+    /** An icon (-1 for none) and outlined text centred on (x, y); returns the half width and half height they cover. */
+    double[] digits(String text, int icon, double x, double y, double scale, int rgb, double alpha) {
         var font = Minecraft.getInstance().font;
+        // the arrow's point reaches the cell's top right, where a white number would crowd it
+        int lead = icon < 0 ? 0 : icon == 0 ? ICON + 1 : ICON;
+        int width = lead + font.width(text);
         int a = (int) Math.round(alpha * 255);
-        int width = font.width(text);
         if (a >= 8) {
             g.pose().pushMatrix();
             g.pose().translate((float) x, (float) y);
             g.pose().scale((float) scale, (float) scale);
-            int x0 = -width / 2, y0 = -4;
+            int x0 = -width / 2 + lead, y0 = -4;
+            if (icon >= 0) {
+                g.blit(RenderPipelines.GUI_TEXTURED, ICONS, -width / 2 - 1, -6, icon * ICON, 0, ICON, ICON, ICON * 4, ICON,
+                    ARGB.color(a, 0xFFFFFF));
+            }
             int outline = ARGB.color(a, 0x1A0E08);
             for (int ox = -1; ox <= 1; ox++) {
                 for (int oy = -1; oy <= 1; oy++) if (ox != 0 || oy != 0) g.text(font, text, x0 + ox, y0 + oy, outline, false);
@@ -67,6 +79,18 @@ final class HudPass {
             g.text(font, text, x0, y0, ARGB.color(a, rgb), false);
             g.pose().popMatrix();
         }
-        return new double[] {(width / 2.0 + 1) * scale, 5 * scale};
+        return new double[] {(width / 2.0 + 1) * scale, 5.5 * scale};
+    }
+
+    /** The crit starburst, behind its number. */
+    void burst(double x, double y, double scale, double age, double alpha) {
+        int frame = (int) (age * 20), a = (int) Math.round(alpha * 255);
+        if (frame >= BURST_FRAMES || a < 8) return;
+        g.pose().pushMatrix();
+        g.pose().translate((float) x, (float) y);
+        g.pose().scale((float) (scale * 0.6), (float) (scale * 0.6));
+        g.blit(RenderPipelines.GUI_TEXTURED, BURST, -BURST_SIZE / 2, -BURST_SIZE / 2, frame * BURST_SIZE, 0, BURST_SIZE,
+            BURST_SIZE, BURST_SIZE * BURST_FRAMES, BURST_SIZE, ARGB.color(a, 0xFFFFFF));
+        g.pose().popMatrix();
     }
 }

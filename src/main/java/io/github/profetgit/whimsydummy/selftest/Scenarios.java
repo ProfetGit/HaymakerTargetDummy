@@ -1,5 +1,8 @@
 package io.github.profetgit.whimsydummy.selftest;
 
+import io.github.profetgit.whimsydummy.client.react.Reaction;
+import io.github.profetgit.whimsydummy.net.HitPayload;
+import io.github.profetgit.whimsydummy.client.HitNumbers;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
 import io.github.profetgit.whimsydummy.client.WhimsyDummyClient;
 import io.github.profetgit.profetsettings.ProfetSettings;
@@ -26,6 +29,9 @@ final class Scenarios {
         if (only.equals("all") || only.contains("rules")) RulesScene.add(s);
         if (only.equals("all") || only.contains("arrows")) ArrowScene.add(s);
         if (only.equals("all") || only.contains("reactions")) ReactionScene.add(s);
+        if (only.equals("all") || only.contains("kinds")) kinds(s);
+        if (only.equals("all") || only.contains("editor")) EditorScene.add(s);
+        if (only.equals("all") || only.contains("gear")) GearScene.add(s);
         if (only.equals("all") || only.contains("shader")) LookScenes.shader(s, only.contains("shader"));
         return s;
     }
@@ -44,6 +50,32 @@ final class Scenarios {
             .check("the arrow list arrived", mc -> null)
             .waitTicks(100);
         return s;
+    }
+
+    /** One number of each kind and a crit, 60 frames a second of their own time. */
+    private static void kinds(Script s) {
+        Stage.open(s);
+        Stage.camera(s, 0, 1.55, 4.2, 1.35);
+        s.run(mc -> {
+                mc.gui.hud.toggle();
+                HitNumbers.testTime = 0;
+                var d = Stage.dummy(mc);
+                var kinds = HitPayload.Kind.values();
+                for (int i = 0; i < kinds.length; i++) {
+                    var at = d.position().add((i % 3 - 1) * 1.8, i < 3 ? 2.35 : 0.7, 0.6);
+                    WhimsyDummyClient.receive(mc, new HitPayload(d.getId(), 4 + 3 * i, kinds[i], false, -1, at, at,
+                        new net.minecraft.world.phys.Vec3(0, 0, -1)));
+                }
+                var at = d.position().add(0, 1.5, 0.8);
+                WhimsyDummyClient.receive(mc, new HitPayload(d.getId(), 18, HitPayload.Kind.HIT, true, -1, at, at,
+                    new net.minecraft.world.phys.Vec3(0, 0, -1)));
+                Reaction.testTime = Stage.freshClock();
+                SelfTest.nextFrame = frame -> HitNumbers.testTime = frame / 60.0;
+            })
+            .capture("kinds", 75)
+            .until("kinds frames", 1200, mc -> !SelfTest.capturing())
+            .run(mc -> HitNumbers.testTime = Double.NaN);
+        Stage.close(s);
     }
 
     private static void smoke(Script s) {

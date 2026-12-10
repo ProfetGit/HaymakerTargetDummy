@@ -28,14 +28,22 @@ public final class WhimsyDummyClient implements ClientModInitializer {
     public void onInitializeClient() {
         ModelLayerRegistry.registerModelLayer(DummyModel.LAYER, DummyMesh::create);
         EntityRenderers.register(WhimsyDummy.DUMMY, DummyRenderer::new);
-        HudPass.register(HitNumbers::draw);
+        HudPass.register(pass -> {
+            Tally.draw(pass);
+            HitNumbers.draw(pass);
+        });
+        Dummy.tallyReset = Tally::reset;
+        Dummy.openEditor = DummyEditor::open;
         ProfetSettings.register(WhimsyDummy.ID, DummySettings::create);
         ClientPlayNetworking.registerGlobalReceiver(HitPayload.TYPE, (hit, context) -> receive(context.client(), hit));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             Config.pollReload();
             HitNumbers.tick();
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> HitNumbers.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
+            HitNumbers.clear();
+            Tally.clear();
+        });
         LOG.info("Whimsy Dummy client loaded");
     }
 
@@ -44,7 +52,8 @@ public final class WhimsyDummyClient implements ClientModInitializer {
         if (received != null) received.accept(hit);
         if (mc.level == null || mc.player == null) return;
         // only another player's hit is "theirs": dispensers, mobs and commands count as yours
-        HitNumbers.add(hit, hit.attacker() == mc.player.getId() || !(mc.level.getEntity(hit.attacker()) instanceof Player));
+        if (!(mc.level.getEntity(hit.dummy()) instanceof Dummy d && !d.showsNumbers())) HitNumbers.add(hit, hit.attacker() == mc.player.getId() || !(mc.level.getEntity(hit.attacker()) instanceof Player));
+        Tally.add(hit);
         if (mc.level.getEntity(hit.dummy()) instanceof Dummy dummy) {
             Reaction.of(dummy).hit(dummy, hit,
                 Reaction.time(dummy.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)));

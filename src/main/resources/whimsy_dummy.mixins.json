@@ -4,7 +4,8 @@
   "package": "io.github.profetgit.whimsydummy.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "PlayerMixin"
+    "PlayerMixin",
+    "EnchantmentMixin"
   ],
   "client": [
     "MinecraftMixin"

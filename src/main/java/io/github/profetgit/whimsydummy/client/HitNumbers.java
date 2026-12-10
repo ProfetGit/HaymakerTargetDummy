@@ -11,7 +11,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The numbers in the air: placeholder digits until M2's art. Each pops out, hangs, then flies up and fades. */
+/** The numbers in the air: drawn chunky digits, a colour and an icon per kind. Each pops out, hangs, then flies up and fades. */
 public final class HitNumbers {
     /** Where successive numbers start, in spreads sideways and rows up, so hits in one tick don't cover each other. */
     private static final int[][] SLOTS = {{0, 0}, {1, 1}, {-1, 1}, {0, 2}, {1, -1}, {-1, -1}};
@@ -37,6 +37,9 @@ public final class HitNumbers {
     private static final List<Num> NUMS = new ArrayList<>();
     public static final List<Box> LAST_DRAWN = new ArrayList<>();
     private static int count;
+
+    /** Self-test: when set, every number is this many seconds old. */
+    public static double testTime = Double.NaN;
 
     private HitNumbers() {}
 
@@ -82,7 +85,7 @@ public final class HitNumbers {
         double life = Math.max(punch + hang + 0.1, Tune.get(Tune.NUM_LIFE));
         for (Iterator<Num> it = NUMS.iterator(); it.hasNext(); ) {
             Num n = it.next();
-            n.age += pass.dt;
+            n.age = Double.isNaN(testTime) ? n.age + pass.dt : testTime;
             if (n.age >= life) it.remove();
         }
         if (pass.hidden()) return;
@@ -98,10 +101,24 @@ public final class HitNumbers {
             double dx = n.slot[0] * spread * (1 + 0.5 * fly);
             double dy = n.slot[1] * ROW + Tune.get(Tune.NUM_RISE) * (1 - (1 - fly) * (1 - fly));
             double alpha = (1 - Math.max(0, (fly - 0.4) / 0.6)) * (n.mine ? 1 : 0.8);
-            int rgb = n.hit.crit() ? 0xFFD83D : 0xFFFFFF;
+            int rgb = n.hit.crit() ? 0xFFD83D : switch (n.hit.kind()) {
+                case HIT, PROJECTILE -> 0xFFFFFF;
+                case FIRE -> 0xFF9A2E;
+                case MAGIC -> 0xD98CFF;
+                case EXPLOSION -> 0xFF5A4A;
+                case OTHER -> 0xB8B8B8;
+            };
+            int icon = switch (n.hit.kind()) {
+                case PROJECTILE -> 0;
+                case FIRE -> 1;
+                case MAGIC -> 2;
+                case EXPLOSION -> 3;
+                default -> -1;
+            };
             double x = at[0] + dx * at[2], y = at[1] - dy * at[2];
             String text = format(n.hit.amount());
-            double[] half = pass.digits(text, x, y, scale, rgb, alpha);
+            if (n.hit.crit()) pass.burst(x, y, scale, n.age, alpha);
+            double[] half = pass.digits(text, icon, x, y, scale, rgb, alpha);
             LAST_DRAWN.add(new Box(text, rgb, x, y, half[0], half[1], scale));
         }
     }

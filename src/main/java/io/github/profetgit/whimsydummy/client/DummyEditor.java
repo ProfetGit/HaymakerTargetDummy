@@ -1,0 +1,259 @@
+package io.github.profetgit.whimsydummy.client;
+
+import io.github.profetgit.profetsettings.Gfx;
+import io.github.profetgit.profetsettings.Skin;
+import io.github.profetgit.whimsydummy.Config;
+import io.github.profetgit.whimsydummy.client.react.Reaction;
+import io.github.profetgit.whimsydummy.entity.Dummy;
+import io.github.profetgit.whimsydummy.net.EditPayload;
+import io.github.profetgit.whimsydummy.net.HitPayload;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** The dummy's editor, in the look of the shared Profet settings screen. Every click is sent at once. */
+public final class DummyEditor extends Screen {
+    private static final int W = 392, H = 218, LEFT = 128, HEAD = 28, FOOT = 32, ROW = 26, SIZE = 8;
+
+    /** One line: a name and either arrows round a value, or a switch ({@code value} null). */
+    private record Line(String name, Supplier<String> value, Supplier<Boolean> on, Runnable back, Runnable next) {}
+
+    private final Dummy dummy;
+    private final Gfx gfx = new Gfx();
+    private final List<Line> lines = new ArrayList<>();
+    private float turn = -20;
+    private int left, top, testIn;
+
+    private DummyEditor(Dummy dummy) {
+        super(Component.translatable("whimsy_dummy.editor.title"));
+        this.dummy = dummy;
+    }
+
+    public static void open(Dummy dummy) {
+        Minecraft.getInstance().gui.setScreen(new DummyEditor(dummy));
+    }
+
+    private static String text(String key) {
+        return I18n.get("whimsy_dummy.editor." + key);
+    }
+
+    @Override
+    protected void init() {
+        left = (width - W) / 2;
+        top = (height - H) / 2;
+        lines.clear();
+        choice("face", () -> I18n.get("whimsy_dummy.eyes." + Config.EYES.get(eyes())), this::eyes, Config.EYES.size(),
+            EditPayload.Field.EYES, false);
+        choice("style", () -> text("style." + Config.REACTIONS.get(style())), this::style, Config.REACTIONS.size(),
+            EditPayload.Field.STYLE, true);
+        String[] grips = {"side", "ahead", "raised", "turned"};
+        choice("grip", () -> text("grip." + grips[dummy.grip()]), dummy::grip, Dummy.GRIPS, EditPayload.Field.GRIP, false);
+        lines.add(new Line(text("label.facing"), () -> text("facing." + Math.floorMod(Math.round(dummy.getYRot() / 90), 4)),
+            null, () -> send(EditPayload.Field.TURN, -1), () -> send(EditPayload.Field.TURN, 1)));
+        toggle("numbers", dummy::showsNumbers, EditPayload.Field.NUMBERS);
+        toggle("tally", dummy::showsTally, EditPayload.Field.TALLY);
+    }
+
+    private int eyes() {
+        return dummy.eyes() < 0 ? Config.EYES.indexOf(Config.get().eyes) : dummy.eyes();
+    }
+
+    private int style() {
+        return dummy.style() < 0 ? Config.REACTIONS.indexOf(Config.get().reaction) : dummy.style();
+    }
+
+    private void choice(String key, Supplier<String> value, java.util.function.IntSupplier now, int count,
+        EditPayload.Field field, boolean preview) {
+        java.util.function.IntConsumer step = by -> {
+            send(field, Math.floorMod(now.getAsInt() + by, count));
+            // a new reaction shows itself once the server has answered
+            if (preview) testIn = 6;
+        };
+        lines.add(new Line(text("label." + key), value, null, () -> step.accept(-1), () -> step.accept(1)));
+    }
+
+    private void toggle(String key, Supplier<Boolean> on, EditPayload.Field field) {
+        Runnable flip = () -> send(field, on.get() ? 0 : 1);
+        lines.add(new Line(text(key), null, on, flip, flip));
+    }
+
+    private void send(EditPayload.Field field, int value) {
+        ClientPlayNetworking.send(new EditPayload(dummy.getId(), field, value));
+    }
+
+    private void testHit() {
+        Vec3 facing = Vec3.directionFromRotation(0, dummy.getYRot());
+        Vec3 point = dummy.position().add(facing.scale(0.45)).add(0, 0.9, 0);
+        Reaction.of(dummy).hit(dummy, new HitPayload(dummy.getId(), 12, HitPayload.Kind.HIT, false, -1, point, point,
+            facing.scale(-1)), Reaction.time(dummy.tickCount + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+    }
+
+    @Override
+    public void tick() {
+        if (dummy.isRemoved() || minecraft.player.distanceToSqr(dummy) > 64) {
+            onClose();
+            return;
+        }
+        if (testIn > 0 && --testIn == 0) testHit();
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        g.fill(0, 0, width, height, 0xB0101216);
+    }
+
+    private static boolean in(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    private int rowY(int i) {
+        return top + HEAD + i * ROW;
+    }
+
+    private int footY() {
+        return top + H - FOOT + 7;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x(), my = event.y();
+        Runnable hit = null;
+        if (event.button() == 0) {
+            for (int i = 0; i < lines.size(); i++) {
+                Line line = lines.get(i);
+                if (!in(mx, my, left + LEFT, rowY(i), W - LEFT, ROW)) continue;
+                if (line.value == null) {
+                    if (mx >= left + W - 40) hit = line.next;
+                } else if (in(mx, my, left + W - 130, rowY(i) + 5, 16, 16)) {
+                    hit = line.back;
+                } else if (mx >= left + W - 112) {
+                    hit = line.next;
+                }
+            }
+            if (in(mx, my, left + 8, footY(), LEFT - 16, 18)) hit = this::testHit;
+            if (in(mx, my, left + W - 152, footY(), 68, 18)) {
+                hit = () -> {
+                    send(EditPayload.Field.PICK_UP, 0);
+                    onClose();
+                };
+            }
+            if (in(mx, my, left + W - 78, footY(), 68, 18)) hit = this::onClose;
+        }
+        if (hit == null) return super.mouseClicked(event, doubleClick);
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        hit.run();
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (event.x() < left + LEFT) {
+            turn += (float) dx * 2;
+            return true;
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    private void button(int x, int y, int w, int h, boolean copper, boolean hover) {
+        Skin.Accent c = Skin.accent;
+        int face = copper ? c.af() : Skin.FACE, hl = copper ? c.ah() : Skin.HL, sh = copper ? c.as() : Skin.SH;
+        if (hover) face = Skin.mix(face, hl, 0.45F);
+        gfx.raised(x, y, w, h, face, hl, sh, Skin.LIP);
+        gfx.rim(x, y, w, h - Skin.LIP);
+    }
+
+    private void label(String s, int x, int y, int w, int colour) {
+        gfx.text(Gfx.Face.FIVE_B, s, x + (w - gfx.width(Gfx.Face.FIVE_B, s, SIZE)) / 2, y, SIZE, colour, true);
+    }
+
+    private void arrow(int x, int y, boolean right, boolean hover) {
+        button(x, y, 16, 16, false, hover);
+        for (int i = 0; i < 4; i++) {
+            int col = right ? x + 6 + i : x + 9 - i;
+            gfx.rect(col, y + 3 + i, 1, 7 - 2 * i, Skin.WHITE);
+        }
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        gfx.begin(g);
+        gfx.rect(left + 3, top + 3, W, H, 0x66000000);
+        gfx.frame(left, top, W, H, Skin.OL);
+        gfx.rect(left, top, W, H, Skin.PANE);
+        gfx.rect(left, top, LEFT, H - FOOT, Skin.LEFT);
+        gfx.rect(left + LEFT - 2, top, 2, H - FOOT, Skin.LEFT_EDGE);
+        gfx.rect(left + LEFT, top, W - LEFT, HEAD - 2, Skin.HEAD);
+        gfx.rect(left + LEFT, top + HEAD - 2, W - LEFT, 2, Skin.ROW_LINE_DARK);
+        gfx.rect(left, top + H - FOOT, W, 2, Skin.ROW_LINE_DARK);
+        gfx.rect(left, top + H - FOOT + 2, W, FOOT - 2, Skin.HEAD);
+
+        gfx.text(Gfx.Face.FIVE_B, "Whimsy Dummy", left + 10, top + 10, SIZE, Skin.TXT, true);
+        gfx.text(Gfx.Face.TEN, text("title"), left + LEFT + 12, top + 8, 11, Skin.TXT, true);
+        int sx = left + 8, sy = top + 24, sw = LEFT - 18, sh = H - FOOT - 32;
+        gfx.recessed(sx, sy, sw, sh);
+
+        for (int i = 0; i < lines.size(); i++) {
+            Line line = lines.get(i);
+            int x = left + LEFT, y = rowY(i), w = W - LEFT;
+            boolean hover = in(mouseX, mouseY, x, y, w, ROW);
+            if (hover) {
+                gfx.rect(x, y, w, ROW - 1, Skin.mix(Skin.PANE, Skin.SEL_BG, 0.7F));
+                gfx.rect(x, y, 2, ROW - 1, Skin.accent.ah());
+            }
+            gfx.rect(x, y + ROW - 2, w, 1, Skin.ROW_LINE_DARK);
+            gfx.rect(x, y + ROW - 1, w, 1, Skin.ROW_LINE_LIGHT);
+            gfx.text(Gfx.Face.FIVE_B, line.name, x + 12, y + 9, SIZE, Skin.TXT, true);
+            if (line.value != null) {
+                arrow(left + W - 130, y + 5, false, in(mouseX, mouseY, left + W - 130, y + 5, 16, 16));
+                gfx.recessed(left + W - 111, y + 5, 82, 15);
+                label(line.value.get(), left + W - 111, y + 9, 82, Skin.VAL);
+                arrow(left + W - 26, y + 5, true, in(mouseX, mouseY, left + W - 26, y + 5, 16, 16));
+            } else {
+                boolean on = line.on.get();
+                gfx.recessed(left + W - 40, y + 6, 30, 13);
+                if (on) gfx.rect(left + W - 40, y + 6, 30, 13, Skin.accent.af());
+                int kx = on ? left + W - 22 : left + W - 40;
+                gfx.raised(kx, y + 5, 12, 15, Skin.KNOB, Skin.KNOB_HL, Skin.KNOB_SH, 2);
+            }
+        }
+
+        int fy = footY();
+        button(left + 8, fy, LEFT - 16, 18, false, in(mouseX, mouseY, left + 8, fy, LEFT - 16, 18));
+        label(text("test_hit"), left + 8, fy + 5, LEFT - 16, Skin.TXT);
+        button(left + W - 152, fy, 68, 18, false, in(mouseX, mouseY, left + W - 152, fy, 68, 18));
+        label(text("pick_up"), left + W - 152, fy + 5, 68, Skin.TXT);
+        button(left + W - 78, fy, 68, 18, true, in(mouseX, mouseY, left + W - 78, fy, 68, 18));
+        label(text("done"), left + W - 78, fy + 5, 68, Skin.TXT);
+
+        LivingEntityRenderState state = (LivingEntityRenderState) minecraft.getEntityRenderDispatcher().getRenderer(dummy)
+            .createRenderState(dummy, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        state.shadowPieces.clear();
+        state.nameTag = null;
+        state.outlineColor = 0;
+        state.bodyRot = 180 + turn;
+        state.yRot = 0;
+        state.xRot = 0;
+        Quaternionf tilt = new Quaternionf().rotateX(-0.12F);
+        Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(tilt);
+        g.entity(state, 42, new Vector3f(0, 1.12F, 0), rotation, tilt, sx + 8, sy + 2, sx + sw + 2, sy + sh - 2);
+        super.extractRenderState(g, mouseX, mouseY, a);
+    }
+}

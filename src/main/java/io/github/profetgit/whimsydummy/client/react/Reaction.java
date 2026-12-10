@@ -58,7 +58,7 @@ public final class Reaction {
         pose(now - SAMPLE * 20, before);
 
         this.impact = impact(dummy, hit);
-        this.style = style(Config.get().reaction);
+        this.style = style(dummy.style() < 0 ? Config.get().reaction : Config.REACTIONS.get(dummy.style()));
         this.start = now;
 
         DummyPose first = new DummyPose(), second = new DummyPose();

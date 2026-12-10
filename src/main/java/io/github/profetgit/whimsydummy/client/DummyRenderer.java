@@ -23,6 +23,8 @@ import net.minecraft.client.renderer.entity.SpectralArrowRenderer;
 import net.minecraft.client.renderer.entity.TippableArrowRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.ArrowRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -38,11 +40,14 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
     private static final Identifier STRAW = WhimsyDummy.id("textures/entity/straw_chip.png");
 
     private final DummyModel rest;
+    private final ItemModelResolver items;
     private final Map<StuckArrow, ArrowPlacer.Placement> placements = new HashMap<>();
 
     public DummyRenderer(EntityRendererProvider.Context context) {
         super(context, new DummyModel(context.bakeLayer(DummyModel.LAYER)), 0.5F);
         this.rest = new DummyModel(context.bakeLayer(DummyModel.LAYER));
+        this.items = context.getItemModelResolver();
+        this.addLayer(new HeldItemLayer(this));
         this.addLayer(new Arrows(this, new ArrowModel(context.bakeLayer(ModelLayers.ARROW))));
     }
 
@@ -55,14 +60,18 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
     @Override
     public Identifier getTextureLocation(DummyRenderState state) {
         if (state.moving && state.react.get(DummyPose.DIZZY) > 0.5F) {
-            return Config.get().eyes.equals("x") ? STITCHES : X_EYES;
+            return state.eyes.equals("x") ? STITCHES : X_EYES;
         }
-        return texture();
+        return texture(state.eyes);
     }
 
     /** The chosen face, read every frame so the setting applies at once. */
     static Identifier texture() {
-        return switch (Config.get().eyes) {
+        return texture(Config.get().eyes);
+    }
+
+    static Identifier texture(String eyes) {
+        return switch (eyes) {
             case "x" -> X_EYES;
             case "lids" -> LIDS;
             default -> STITCHES;
@@ -82,6 +91,9 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         state.moving = reaction.pose(now, state.react);
         state.chips = reaction.pieces(now);
         state.arrows = entity.arrows();
+        state.eyes = entity.eyes() < 0 ? Config.get().eyes : Config.EYES.get(entity.eyes());
+        state.grip = entity.grip();
+        this.items.updateForLiving(state.hand, entity.getMainHandItem(), ItemDisplayContext.FIXED, entity);
     }
 
     @Override

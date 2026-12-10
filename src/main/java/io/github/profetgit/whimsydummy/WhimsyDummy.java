@@ -5,14 +5,20 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.profetgit.whimsydummy.entity.Dummy;
 import io.github.profetgit.whimsydummy.entity.StuckArrow;
 import io.github.profetgit.whimsydummy.item.DummyItem;
+import io.github.profetgit.whimsydummy.net.EditPayload;
 import io.github.profetgit.whimsydummy.net.HitPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -49,13 +55,25 @@ public final class WhimsyDummy implements ModInitializer {
                 .build(key));
         FabricDefaultAttributeRegistry.register(DUMMY, Dummy.attributes());
         ResourceKey<Item> item = ResourceKey.create(Registries.ITEM, id("dummy"));
-        DUMMY_ITEM = Registry.register(BuiltInRegistries.ITEM, item, new DummyItem(new Item.Properties().setId(item)));
+        DUMMY_ITEM = Registry.register(BuiltInRegistries.ITEM, item, new DummyItem(new Item.Properties().setId(item)
+            .component(DataComponents.LORE, new ItemLore(List.of(lore("place"), lore("dress"), lore("pickup"))))));
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
             Identifier.withDefaultNamespace("tools_and_utilities"))).register(output -> output.accept(DUMMY_ITEM));
         PayloadTypeRegistry.clientboundPlay().register(HitPayload.TYPE, HitPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(EditPayload.TYPE, EditPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(EditPayload.TYPE, (edit, context) -> context.server().execute(() -> {
+            if (context.player().level().getEntity(edit.dummy()) instanceof Dummy dummy) {
+                dummy.edit(context.player(), edit.field(), edit.value());
+            }
+        }));
         ServerTickEvents.END_SERVER_TICK.register(server -> Config.pollReload());
         commands();
         LOG.info("Whimsy Dummy loaded");
+    }
+
+    private static Component lore(String key) {
+        return Component.translatable("whimsy_dummy.lore." + key)
+            .withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY));
     }
 
     private static void commands() {

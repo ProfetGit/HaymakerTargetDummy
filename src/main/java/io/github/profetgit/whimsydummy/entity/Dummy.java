@@ -7,10 +7,18 @@ import io.github.profetgit.whimsydummy.net.HitPayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.Equippable;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponents;
+import io.github.profetgit.whimsydummy.net.EditPayload;
 import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,9 +49,23 @@ import net.minecraft.world.phys.Vec3;
 public final class Dummy extends LivingEntity {
     /** Self-test: sees every hit as it is sent. */
     public static Consumer<HitPayload> sentListener;
+    /** Client: clears the damage tally of the dummy with this id. */
+    public static IntConsumer tallyReset;
 
     private static final EntityDataAccessor<List<StuckArrow>> ARROWS =
         SynchedEntityData.defineId(Dummy.class, StuckArrow.SERIALIZER);
+    /** This dummy's own choices, set in its editor; -1 = follow the viewer's setting. */
+    private static final EntityDataAccessor<Byte> EYES = SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> STYLE = SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> GRIP = SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> NUMBERS =
+        SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> TALLY =
+        SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.BOOLEAN);
+    public static final int GRIPS = 4, DEFAULT_GRIP = 3;
+    /** Client: opens the editor for this dummy. */
+    public static Consumer<Dummy> openEditor;
+
     /** Server: when each stuck arrow falls out, in the same order. */
     private final List<Long> arrowEnds = new ArrayList<>();
 
@@ -67,6 +89,68 @@ public final class Dummy extends LivingEntity {
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(ARROWS, List.of());
+        entityData.define(EYES, (byte) -1);
+        entityData.define(STYLE, (byte) -1);
+        entityData.define(GRIP, (byte) DEFAULT_GRIP);
+        entityData.define(NUMBERS, true);
+        entityData.define(TALLY, true);
+    }
+
+    public int eyes() {
+        return this.entityData.get(EYES);
+    }
+
+    public int style() {
+        return this.entityData.get(STYLE);
+    }
+
+    public int grip() {
+        return Mth.clamp(this.entityData.get(GRIP), 0, GRIPS - 1);
+    }
+
+    public boolean showsNumbers() {
+        return this.entityData.get(NUMBERS);
+    }
+
+    public boolean showsTally() {
+        return this.entityData.get(TALLY);
+    }
+
+    /** Server: one change asked for in the editor, if this player may make it. */
+    public void edit(Player player, EditPayload.Field field, int value) {
+        if (this.isRemoved() || player.isSpectator() || !player.mayBuild() || player.distanceToSqr(this) > 64) return;
+        switch (field) {
+            case EYES -> this.entityData.set(EYES, (byte) Mth.clamp(value, -1, Config.EYES.size() - 1));
+            case STYLE -> this.entityData.set(STYLE, (byte) Mth.clamp(value, -1, Config.REACTIONS.size() - 1));
+            case GRIP -> this.entityData.set(GRIP, (byte) Mth.clamp(value, 0, GRIPS - 1));
+            case NUMBERS -> this.entityData.set(NUMBERS, value != 0);
+            case TALLY -> this.entityData.set(TALLY, value != 0);
+            case TURN -> {
+                this.setYRot(Mth.wrapDegrees(this.getYRot() + Math.signum(value) * 22.5F));
+                this.setYHeadRot(this.getYRot());
+            }
+            case PICK_UP -> pickUp(player);
+        }
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putByte("Eyes", this.entityData.get(EYES));
+        output.putByte("Style", this.entityData.get(STYLE));
+        output.putByte("Grip", this.entityData.get(GRIP));
+        output.putBoolean("Numbers", showsNumbers());
+        output.putBoolean("Tally", showsTally());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(EYES, input.getByteOr("Eyes", (byte) -1));
+        this.entityData.set(STYLE, input.getByteOr("Style", (byte) -1));
+        this.entityData.set(GRIP, input.getByteOr("Grip", (byte) DEFAULT_GRIP));
+        this.entityData.set(NUMBERS, input.getBooleanOr("Numbers", true));
+        this.entityData.set(TALLY, input.getBooleanOr("Tally", true));
     }
 
     /** The arrows stuck in it, oldest first. */
@@ -243,6 +327,11 @@ public final class Dummy extends LivingEntity {
 
     @Override
     public void kill(ServerLevel level) {
+        for (EquipmentSlot slot : UNDRESS) {
+            ItemStack worn = this.getItemBySlot(slot);
+            if (!worn.isEmpty()) this.spawnAtLocation(level, worn.copy());
+            this.setItemSlot(slot, ItemStack.EMPTY);
+        }
         this.discard();
     }
 
@@ -253,19 +342,84 @@ public final class Dummy extends LivingEntity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
-        if (hand != InteractionHand.MAIN_HAND || !player.isSecondaryUseActive() || !player.getMainHandItem().isEmpty()
-            || player.isSpectator() || !player.mayBuild()) {
+        if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || !player.mayBuild() || this.isRemoved()) {
             return super.interact(player, hand, location);
         }
-        if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
-            if (!player.hasInfiniteMaterials()) {
-                ItemStack stack = getPickResult();
-                if (!player.getInventory().add(stack)) this.spawnAtLocation(level, stack);
+        ItemStack held = player.getMainHandItem();
+        if (player.isSecondaryUseActive()) {
+            if (held.is(Items.STICK)) {
+                if (this.level().isClientSide() && tallyReset != null) tallyReset.accept(this.getId());
+                return InteractionResult.SUCCESS;
             }
-            this.playSound(SoundEvents.GRASS_PLACE, 1.0F, 0.8F);
-            this.discard();
+            if (!held.isEmpty()) return super.interact(player, hand, location);
+            if (this.level().isClientSide() && openEditor != null) openEditor.accept(this);
+            return InteractionResult.SUCCESS;
         }
+        if (held.is(Items.NAME_TAG)) return super.interact(player, hand, location);
+        if (held.isEmpty()) return undress(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        // no armour on a dummy; failing here also stops the click from putting it on the player
+        if (isArmour(held)) return InteractionResult.FAIL;
+        dress(player, held);
         return InteractionResult.SUCCESS;
+    }
+
+    /** The order an empty hand takes things off in. */
+    private static final EquipmentSlot[] UNDRESS = {EquipmentSlot.MAINHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS,
+        EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+
+    private static boolean isArmour(ItemStack stack) {
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        return equippable != null && equippable.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
+    }
+
+    /** Dispensers can't put armour on it either. */
+    @Override
+    public boolean canUseSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.MAINHAND;
+    }
+
+    private void dress(Player player, ItemStack held) {
+        EquipmentSlot slot = EquipmentSlot.MAINHAND;
+        if (this.level().isClientSide()) return;
+        ItemStack old = this.getItemBySlot(slot).copy();
+        ItemStack worn = held.copyWithCount(1);
+        if (!player.hasInfiniteMaterials()) held.shrink(1);
+        this.setItemSlot(slot, worn);
+        if (!old.isEmpty()) {
+            if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, old);
+            else give(player, old);
+        }
+        this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 1.0F, 1.0F);
+    }
+
+    private boolean undress(Player player) {
+        for (EquipmentSlot slot : UNDRESS) {
+            ItemStack worn = this.getItemBySlot(slot);
+            if (worn.isEmpty()) continue;
+            if (!this.level().isClientSide()) {
+                this.setItemSlot(slot, ItemStack.EMPTY);
+                give(player, worn.copy());
+                this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 1.0F, 0.8F);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private void give(Player player, ItemStack stack) {
+        if (!player.getInventory().add(stack) && this.level() instanceof ServerLevel level) this.spawnAtLocation(level, stack);
+    }
+
+    public void pickUp(Player player) {
+        if (!(this.level() instanceof ServerLevel level)) return;
+        for (EquipmentSlot slot : UNDRESS) {
+            ItemStack worn = this.getItemBySlot(slot);
+            if (!worn.isEmpty()) give(player, worn.copy());
+            this.setItemSlot(slot, ItemStack.EMPTY);
+        }
+        if (!player.hasInfiniteMaterials()) give(player, getPickResult());
+        this.playSound(SoundEvents.GRASS_PLACE, 1.0F, 0.8F);
+        this.discard();
     }
 
     @Override
