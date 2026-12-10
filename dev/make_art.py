@@ -147,6 +147,19 @@ for f in range(len(raw)):
     layer = placed(f, (W, H), 1220, 474, 400)
     effects(layer, f, 1252, 278, 4)
     banners.append(Image.alpha_composite(ban_bg, layer).convert("RGB"))
+def corners(im):
+    """The stepped, see-through corners every banner of ours has: pixels cut per 8 px row from each corner."""
+    im = im.convert("RGBA")
+    clear = Image.new("RGBA", (8, 8))
+    for row, cut in enumerate((4, 2, 1, 1)):
+        for col in range(cut):
+            for x in (col * 8, W - 8 - col * 8):
+                for y in (row * 8, H - 8 - row * 8):
+                    im.paste(clear, (x, y))
+    return im
+
+
+banners = [corners(f) for f in banners]
 banners[STILL].save(DIST / "banner.png")
 save(banners, "banner-animated.webp", 5120)
 shutil.copy(DIST / "icon-512.png", ICON / "icon-512.png")
