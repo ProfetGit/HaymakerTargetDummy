@@ -156,14 +156,13 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         int variant, int light) {
         float hx = 2.5F / 16.0F * scale, hy = 3.0F / 16.0F * scale;
         float u0 = variant * 5 / 16.0F, u1 = u0 + 5 / 16.0F, v1 = 6 / 16.0F;
-        for (int side : new int[] {-1, 1}) {
-            Vector3f normal = turn.transform(new Vector3f(0, 0, side));
-            for (int i = 0; i < 4; i++) {
-                float s = i == 0 || i == 3 ? -1 : 1, t = i < 2 ? -1 : 1;
-                Vector3f p = turn.transform(new Vector3f(s * hx, t * hy, 0)).add(centre);
-                buffer.addVertex(pose, p.x, p.y, p.z).setColor(-1).setUv(s < 0 ? u0 : u1, t < 0 ? v1 : 0)
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
-            }
+        // one face only: this render type shows both sides, and a second face in the same plane flickers
+        Vector3f normal = turn.transform(new Vector3f(0, 0, 1));
+        for (int i = 0; i < 4; i++) {
+            float s = i == 0 || i == 3 ? -1 : 1, t = i < 2 ? -1 : 1;
+            Vector3f p = turn.transform(new Vector3f(s * hx, t * hy, 0)).add(centre);
+            buffer.addVertex(pose, p.x, p.y, p.z).setColor(-1).setUv(s < 0 ? u0 : u1, t < 0 ? v1 : 0)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
         }
     }
 
