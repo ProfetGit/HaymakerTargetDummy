@@ -1,0 +1,133 @@
+{
+ "name": "Haymaker Target Dummy",
+ "repo": "HaymakerTargetDummy",
+ "promo_page": "haymaker",
+ "theme": {
+  "ink": "#1A0E08",
+  "panel": "#376C9D",
+  "panel_hi": "#5C93C4",
+  "panel_lo": "#2D5C8A",
+  "headline": [
+   "#FFF3A0",
+   "#FFE36B",
+   "#FFE36B",
+   "#FFD83D",
+   "#FFD83D",
+   "#FFD83D",
+   "#FFAA22",
+   "#F59018",
+   "#F59018",
+   "#E87A12"
+  ]
+ },
+ "tags": {
+  "rows": [
+   [
+    "FABRIC"
+   ],
+   [
+    "26.4"
+   ]
+  ],
+  "alt": "Fabric. Minecraft 26.4."
+ },
+ "clips": [
+  {
+   "id": "hero",
+   "take": "media/Showcase/out/wd_hero/wd_hero.mp4",
+   "start": 0.2,
+   "end": 4.2,
+   "crop": [
+    1420,
+    800,
+    150,
+    200
+   ],
+   "title": "HIT IT AS HARD AS YOU LIKE",
+   "sub": "EVERY HIT SHOWS ITS DAMAGE",
+   "alt": "Hit it as hard as you like: every hit shows its damage."
+  },
+  {
+   "id": "fray",
+   "take": "media/Showcase/out/wd_fray/wd_fray.mp4",
+   "start": 0.1,
+   "end": 5.9,
+   "crop": [
+    1420,
+    800,
+    150,
+    250
+   ],
+   "title": "LONG COMBOS FRAY IT",
+   "sub": "IT MENDS WHEN YOU STOP",
+   "alt": "Long combos fray it, and it mends when you stop."
+  },
+  {
+   "id": "hang",
+   "take": "media/Showcase/out/wd_hang/wd_hang.mp4",
+   "start": 0.3,
+   "end": 5.9,
+   "crop": [
+    1332,
+    750,
+    300,
+    220
+   ],
+   "title": "OR HANG IT UP",
+   "sub": "CLICK THE UNDERSIDE OF A BLOCK",
+   "alt": "Or hang it up: click the underside of a block."
+  }
+ ],
+ "strips": {
+  "facts": {
+   "cols": [
+    [
+     "IT NEVER DIES"
+    ],
+    [
+     "HAND IT A WEAPON"
+    ],
+    [
+     "TEST SMITE ON IT"
+    ]
+   ],
+   "alt": "It never dies. Hand it a weapon. Test Smite on it."
+  }
+ },
+ "settings": {
+  "shot": "editor.png",
+  "crop": [
+   0,
+   0,
+   828,
+   440
+  ],
+  "title": "SNEAK WITH AN EMPTY HAND TO EDIT",
+  "sub": "FACE, WEAPON POSE, NUMBERS. OPTIONAL: DPS TALLY.",
+  "alt": "Sneak with an empty hand to edit the face, weapon pose and numbers. Optional: DPS tally."
+ },
+ "install": [
+  "**Install:** put the jar in the **mods** folder, on your game and on the server. Needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).",
+  "Craft it from a hay bale, leather and two sticks."
+ ],
+ "license": "Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling.",
+ "layout": [
+  "tags",
+  "clip:hero",
+  "title:Features",
+  "clip:fray",
+  "clip:hang",
+  "strip:facts",
+  "title:Settings",
+  "settings",
+  "install",
+  "title:More from Profet",
+  "promo",
+  "title:Support",
+  "support",
+  "title:License",
+  "license",
+  "divider"
+ ],
+ "bisect": "Pp2BN"
+}
