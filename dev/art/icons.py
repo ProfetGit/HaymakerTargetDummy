@@ -10,6 +10,8 @@ PAL = {"o": "1a0e08",
        "Y": "fff3a0", "y": "ffc933", "O": "ff8a1f", "F": "e2461b", "f": "9e2314",
        # magic
        "P": "f4d4ff", "p": "d98cff", "M": "a24fe0", "m": "6a2aa8", "C": "9ff4ff",
+       # poison
+       "G": "5fc846", "g": "348228", "l": "aaf078", "H": "e1ffc8",
        # blast
        "k": "5e4e4a", "K": "a0928a"}
 
@@ -30,11 +32,12 @@ V3 = [  # cleaner silhouettes, one light from the top left, a glint each
     ["....O....", "....O....", "...OOO...", ".O.OyO.O.", ".OOOyOOO.", "OOyyyyyOO", "OOyYYYyOO", "FOyYYYyOF", ".FOOOOOF."],  # picked: B
     ["....M....", "....p....", "...pPp...", "..pPWPp..", "MpPWWWPpM", "..pPWPp..", "...pPp...", "....p....", "....M...."],  # picked: A
     ["....Y....", "...yOy...", "....K....", "...kkk...", "..kKKKk..", ".kKkkkKk.", ".kkkkkkk.", "..kkkkk..", "...kkk..."],  # picked: C
+    ["..lllll..", ".GGGGGGG.", "GGGGGGGGG", "GooGGGooG", "GooGGGooG", "GGGGoGGGG", ".GGGGGGG.", "..GoGoG..", "..gogog.."],  # picked: poison skull
 ]
 
 version = int(sys.argv[1])
 art = [V1, V2, V3][version - 1]
-lines = ["local img = Image(44, 11, ColorMode.RGB)", "local function put(x, y, c) img:drawPixel(x, y, c) end"]
+lines = ["local img = Image(55, 11, ColorMode.RGB)", "local function put(x, y, c) img:drawPixel(x, y, c) end"]
 for n, rows in enumerate(art):
     h, w = len(rows), max(map(len, rows))
     ox, oy = n * 11 + (11 - w) // 2, (11 - h) // 2

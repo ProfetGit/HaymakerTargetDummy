@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public record HitPayload(int dummy, float amount, Kind kind, boolean crit, int attacker, Vec3 pos, Vec3 impact, Vec3 push)
     implements CustomPacketPayload {
-    public enum Kind { HIT, PROJECTILE, FIRE, MAGIC, EXPLOSION, OTHER }
+    public enum Kind { HIT, PROJECTILE, FIRE, MAGIC, EXPLOSION, OTHER, POISON }
 
     public static final Type<HitPayload> TYPE = new Type<>(WhimsyDummy.id("hit"));
 

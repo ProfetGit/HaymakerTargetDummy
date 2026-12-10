@@ -69,7 +69,7 @@ final class HudPass {
             g.pose().scale((float) scale, (float) scale);
             int x0 = -width / 2 + lead, y0 = -4;
             if (icon >= 0) {
-                g.blit(RenderPipelines.GUI_TEXTURED, ICONS, -width / 2 - 1, -6, icon * ICON, 0, ICON, ICON, ICON * 4, ICON,
+                g.blit(RenderPipelines.GUI_TEXTURED, ICONS, -width / 2 - 1, -6, icon * ICON, 0, ICON, ICON, ICON * 5, ICON,
                     ARGB.color(a, 0xFFFFFF));
             }
             int outline = ARGB.color(a, 0x1A0E08);

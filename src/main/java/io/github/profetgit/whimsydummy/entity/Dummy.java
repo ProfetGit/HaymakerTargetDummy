@@ -13,7 +13,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.Equippable;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import io.github.profetgit.whimsydummy.net.EditPayload;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -236,14 +241,30 @@ public final class Dummy extends LivingEntity {
         HitPayload hit = new HitPayload(this.getId(), amount, kind(source), crit,
             attacker != null ? attacker.getId() : -1, pos, impact.point, impact.push);
         if (sentListener != null) sentListener.accept(hit);
+        if (attacker != null || direct != null) signal(level, amount, direct instanceof AbstractArrow ? 20 : 8);
         for (ServerPlayer player : PlayerLookup.tracking(this)) ServerPlayNetworking.send(player, hit);
     }
 
-    private static HitPayload.Kind kind(DamageSource source) {
+    /** A target block under its feet gives off a signal that grows with the hit, as if an arrow had struck it. */
+    private void signal(ServerLevel level, float amount, int ticks) {
+        BlockPos below = BlockPos.containing(this.getX(), this.getY() - 0.5, this.getZ());
+        BlockState state = level.getBlockState(below);
+        if (!state.is(Blocks.TARGET) || level.getBlockTicks().hasScheduledTick(below, state.getBlock())) return;
+        int power = (int) Math.min(15, Math.ceil(amount / 2.0));
+        level.setBlockAndUpdate(below, state.setValue(BlockStateProperties.POWER, power));
+        level.scheduleTick(below, state.getBlock(), ticks);
+    }
+
+    private HitPayload.Kind kind(DamageSource source) {
+        // poison and wither tick with nobody behind them
+        if (source.is(DamageTypes.WITHER) || source.is(DamageTypes.MAGIC) && source.getEntity() == null
+            && this.hasEffect(MobEffects.POISON)) {
+            return HitPayload.Kind.POISON;
+        }
         if (source.is(DamageTypeTags.IS_PROJECTILE)) return HitPayload.Kind.PROJECTILE;
         if (source.is(DamageTypeTags.IS_EXPLOSION)) return HitPayload.Kind.EXPLOSION;
         if (source.is(DamageTypeTags.IS_FIRE)) return HitPayload.Kind.FIRE;
-        if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC) || source.is(DamageTypes.WITHER)) {
+        if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)) {
             return HitPayload.Kind.MAGIC;
         }
         return source.getDirectEntity() != null ? HitPayload.Kind.HIT : HitPayload.Kind.OTHER;

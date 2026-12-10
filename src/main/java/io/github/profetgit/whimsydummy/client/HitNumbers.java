@@ -18,7 +18,7 @@ public final class HitNumbers {
     private static final double ROW = 0.45;
 
     private static final class Num {
-        final HitPayload hit;
+        HitPayload hit;
         final boolean mine;
         final int[] slot;
         double age;
@@ -43,7 +43,18 @@ public final class HitNumbers {
 
     private HitNumbers() {}
 
+    /** Seconds in which burn and poison ticks add up into the number already showing. */
+    private static final double SUM = 1;
+
     static void add(HitPayload hit, boolean mine) {
+        if (hit.kind() == HitPayload.Kind.FIRE || hit.kind() == HitPayload.Kind.POISON) {
+            for (Num n : NUMS) {
+                if (n.hit.dummy() != hit.dummy() || n.hit.kind() != hit.kind() || n.age >= SUM) continue;
+                n.hit = new HitPayload(hit.dummy(), n.hit.amount() + hit.amount(), hit.kind(), false, hit.attacker(),
+                    n.hit.pos(), n.hit.impact(), n.hit.push());
+                return;
+            }
+        }
         Num n = new Num(hit, mine, SLOTS[count++ % SLOTS.length]);
         n.visible = seen(n);
         NUMS.add(n);
@@ -105,6 +116,7 @@ public final class HitNumbers {
                 case HIT, PROJECTILE -> 0xFFFFFF;
                 case FIRE -> 0xFF9A2E;
                 case MAGIC -> 0xD98CFF;
+                case POISON -> 0x7FDB4F;
                 case EXPLOSION -> 0xFF5A4A;
                 case OTHER -> 0xB8B8B8;
             };
@@ -113,6 +125,7 @@ public final class HitNumbers {
                 case FIRE -> 1;
                 case MAGIC -> 2;
                 case EXPLOSION -> 3;
+                case POISON -> 4;
                 default -> -1;
             };
             double x = at[0] + dx * at[2], y = at[1] - dy * at[2];

@@ -30,6 +30,7 @@ final class Scenarios {
         if (only.equals("all") || only.contains("arrows")) ArrowScene.add(s);
         if (only.equals("all") || only.contains("reactions")) ReactionScene.add(s);
         if (only.equals("all") || only.contains("kinds")) kinds(s);
+        if (only.equals("all") || only.contains("extras")) ExtrasScene.add(s);
         if (only.equals("all") || only.contains("editor")) EditorScene.add(s);
         if (only.equals("all") || only.contains("gear")) GearScene.add(s);
         if (only.equals("all") || only.contains("shader")) LookScenes.shader(s, only.contains("shader"));
@@ -62,7 +63,7 @@ final class Scenarios {
                 var d = Stage.dummy(mc);
                 var kinds = HitPayload.Kind.values();
                 for (int i = 0; i < kinds.length; i++) {
-                    var at = d.position().add((i % 3 - 1) * 1.8, i < 3 ? 2.35 : 0.7, 0.6);
+                    var at = d.position().add((i % 3 - 1) * 1.8, i < 3 ? 2.35 : i < 6 ? 0.7 : 1.5, 0.6);
                     WhimsyDummyClient.receive(mc, new HitPayload(d.getId(), 4 + 3 * i, kinds[i], false, -1, at, at,
                         new net.minecraft.world.phys.Vec3(0, 0, -1)));
                 }

@@ -77,8 +77,10 @@ public final class Reaction {
         Random random = new Random(impact.seed());
         bursts.add(new Burst(now, style.chips(impact, random)));
         if (bursts.size() > 4) bursts.removeFirst();
+        // bigger hits ring higher
+        float tier = 0.85F + 0.35F * Math.min(1, hit.amount() / 20.0F);
         style.sounds(impact, (sound, volume, pitch) -> dummy.level().playLocalSound(dummy.getX(), dummy.getY() + 1,
-            dummy.getZ(), sound, SoundSource.NEUTRAL, volume, pitch, false));
+            dummy.getZ(), sound, SoundSource.NEUTRAL, volume, pitch * tier, false));
     }
 
     private static Impact impact(Dummy dummy, HitPayload hit) {

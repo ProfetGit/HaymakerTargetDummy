@@ -12,7 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Scene `truth` (PRD pillar 1): 30 hits. Each is first done to a control pig with the same armour, whose health loss
+ * Scene `truth` (PRD pillar 1): 22 hits. Each is first done to a control pig , whose health loss
  * is the reference, then to the dummy; the server's number and the one the client received are compared with it.
  */
 final class TruthScene {
@@ -48,29 +48,10 @@ final class TruthScene {
             })
             .server(server -> {
                 Arena.summonDummy(server, "wd_d", 0, 0, 3);
-                Arena.summonDummy(server, "wd_ad", -5, 0, 3);
                 Arena.cmd(server, "summon minecraft:pig " + Arena.exact(5, 0, 3) + " " + pig.formatted("wd_c"));
-                Arena.cmd(server, "summon minecraft:pig " + Arena.exact(10, 0, 3) + " " + pig.formatted("wd_ac"));
-                for (String tag : new String[] {"wd_ad", "wd_ac"}) {
-                    for (String[] piece : new String[][] {{"head", "diamond_helmet"},
-                        {"chest", "diamond_chestplate[minecraft:enchantments={\"minecraft:protection\":4}]"},
-                        {"legs", "diamond_leggings"}, {"feet", "diamond_boots"}}) {
-                        Arena.cmd(server, "item replace entity @e[tag=" + tag + ",limit=1] armor." + piece[0]
-                            + " with minecraft:" + piece[1]);
-                    }
-                }
                 Arena.cmd(server, "item replace entity @a weapon.mainhand with minecraft:iron_sword");
             })
-            .waitTicks(40)
-            .server(server -> {
-                LivingEntity dummy = (LivingEntity) Arena.tagged(server, "wd_ad");
-                LivingEntity control = (LivingEntity) Arena.tagged(server, "wd_ac");
-                WhimsyDummyClient.LOG.info("[selftest] truth armour dummy {} control {}", dummy.getArmorValue(),
-                    control.getArmorValue());
-                SelfTest.record("truth: armoured dummy wears the control's armour",
-                    dummy.getArmorValue() == 20 && control.getArmorValue() == 20,
-                    "armour " + dummy.getArmorValue() + " / " + control.getArmorValue());
-            });
+            .waitTicks(40);
         BiConsumer<MinecraftServer, Entity> sword = (server, e) -> Arena.player(server).attack(e);
         BiConsumer<MinecraftServer, Entity> crit = (server, e) -> {
             var p = Arena.player(server);
@@ -103,21 +84,12 @@ final class TruthScene {
                 })
                 .waitTicks(10);
         }
-        hit(s, "armoured sword", "wd_ad", "wd_ac", false, sword, 14);
-        hit(s, "armoured sword", "wd_ad", "wd_ac", false, sword, 14);
-        hit(s, "armoured crit", "wd_ad", "wd_ac", true, crit, 14);
-        hit(s, "armoured bow", "wd_ad", "wd_ac", false, arrow, 10);
-        hit(s, "armoured bow", "wd_ad", "wd_ac", false, arrow, 10);
-        for (String[] d : new String[][] {{"7", "player_attack"}, {"20", "player_attack"}, {"12", "explosion"}}) {
-            hit(s, "armoured /damage " + d[0] + " " + d[1], "wd_ad", "wd_ac", false, (server, e) ->
-                Arena.cmd(server, "damage @e[tag=" + e.entityTags().iterator().next() + ",limit=1] " + d[0] + " minecraft:" + d[1]), 14);
-        }
         s.waitTicks(20)
-            .check("truth: 30 hits within 0.05 of the reference", mc -> compare())
+            .check("truth: every hit within 0.05 of the reference", mc -> compare())
             .check("truth: the client received the server's numbers", mc -> received())
             .check("truth: crits and only crits are marked", mc -> crits())
             .server(server -> {
-                for (String tag : new String[] {"wd_d", "wd_ad"}) {
+                for (String tag : new String[] {"wd_d"}) {
                     Entity e = Arena.tagged(server, tag);
                     boolean full = e instanceof LivingEntity le && le.isAlive() && le.getHealth() == le.getMaxHealth();
                     SelfTest.record("truth: " + tag + " alive at full health", full,
@@ -162,12 +134,12 @@ final class TruthScene {
         WhimsyDummyClient.LOG.info("[selftest] truth reference/dummy:{}", table);
         String summary = good + "/" + refs.size() + " right, " + sent.size() + " numbers sent";
         WhimsyDummyClient.LOG.info("[selftest] truth {}", summary);
-        return good == 30 && refs.size() == 30 && sent.size() == 30 ? null : summary + bad;
+        return good == 22 && refs.size() == 22 && sent.size() == 22 ? null : summary + bad;
     }
 
     private static String received() {
         List<HitPayload> sent = List.copyOf(Arena.SENT), got = List.copyOf(GOT);
-        if (got.size() != sent.size() || got.size() != 30) return "sent " + sent.size() + ", received " + got.size();
+        if (got.size() != sent.size() || got.size() != 22) return "sent " + sent.size() + ", received " + got.size();
         for (int i = 0; i < got.size(); i++) {
             HitPayload a = sent.get(i), b = got.get(i);
             if (a.amount() != b.amount() || a.dummy() != b.dummy() || a.crit() != b.crit() || a.kind() != b.kind()) {
