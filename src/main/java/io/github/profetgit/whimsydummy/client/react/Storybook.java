@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 /** A: a light toy that floats. A soft push, a weeble's closing circles, little wing arms. */
 final class Storybook implements ReactionStyle {
     private static final double PERIOD = 0.7;
+    private static final double SPEED = 1.6;
 
     private static final Curve HOP_UP = Curve.of(0, 0, 0.18, 1.5, 0.42, 0);
     private static final Curve STRETCH = Curve.of(0, 0, 0.14, 0.03, 0.46, -0.04, 0.68, 0.015, 0.9, 0);
@@ -25,7 +26,7 @@ final class Storybook implements ReactionStyle {
 
     @Override
     public double duration(Impact hit) {
-        return hit.crit() ? 2.4 : 2.2;
+        return (hit.crit() ? 2.4 : 2.2) / SPEED;
     }
 
     /** How far the top is pushed, along the blow and across it, in degrees. */
@@ -41,7 +42,8 @@ final class Storybook implements ReactionStyle {
     }
 
     @Override
-    public void pose(Impact hit, double t, DummyPose out) {
+    public void pose(Impact hit, double time, DummyPose out) {
+        double t = time * SPEED;
         double s = hit.strength();
         double[] lean = sway(hit, t), late = sway(hit, t - 0.12);
         double x = hit.x(), z = hit.z();

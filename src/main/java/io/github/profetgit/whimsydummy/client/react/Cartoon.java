@@ -138,7 +138,6 @@ final class Cartoon implements ReactionStyle {
     @Override
     public void sounds(Impact hit, Sounds sounds) {
         sounds.play(SoundEvents.GRASS_HIT, 1.0F, 1.0F);
-        sounds.play(SoundEvents.SLIME_JUMP_SMALL, 0.8F, 1.25F);
         if (hit.crit()) sounds.play(SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 1.0F);
     }
 }
