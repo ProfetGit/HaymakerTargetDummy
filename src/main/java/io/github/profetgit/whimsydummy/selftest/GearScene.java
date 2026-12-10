@@ -11,6 +11,8 @@ final class GearScene {
 
     static void add(Script s) {
         Stage.open(s);
+        // the tally is off unless asked for
+        s.server(server -> Arena.cmd(server, "data merge entity @e[tag=wd_d,limit=1] {ShowTally:1b}"));
         Stage.camera(s, 1.5, 1.8, 3.4, 1.2);
         wear(s, "minecraft:iron_sword");
         Stage.still(s, "gear_sword");

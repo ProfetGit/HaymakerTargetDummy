@@ -48,6 +48,13 @@ final class ExtrasScene {
                 && HitNumbers.alive() <= 2 ? null : got.size() + " hits, " + HitNumbers.alive() + " numbers " + got);
         Stage.still(s, "poison");
         s.run(mc -> WhimsyDummyClient.received = null);
+        s.server(server -> {
+                Arena.cmd(server, "effect clear @e[tag=wd_d,limit=1]");
+                Arena.tagged(server, "wd_d").igniteForSeconds(5);
+            })
+            .waitTicks(30)
+            .check("burning shows", mc -> Stage.dummy(mc).displayFireAnimation() ? null : "no flames");
+        Stage.still(s, "burning");
         Stage.close(s);
     }
 }

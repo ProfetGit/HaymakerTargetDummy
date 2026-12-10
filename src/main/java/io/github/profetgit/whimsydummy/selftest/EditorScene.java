@@ -28,11 +28,12 @@ final class EditorScene {
             .check("the change came back", mc -> Stage.dummy(mc).eyes() == 2 && Stage.dummy(mc).grip() == 0 ? null
                 : Stage.dummy(mc).eyes() + " " + Stage.dummy(mc).grip());
         Stage.still(s, "editor_changed");
-        // rows: face, reaction, weapon pose, facing, numbers, tally
-        s.check("a left click presses the button", mc -> mc.gui.screen() instanceof DummyEditor e && e.debugClickRow(4)
+        // rows: face, reaction, weapon pose, numbers, tally
+        s.check("a left click presses the button", mc -> mc.gui.screen() instanceof DummyEditor e && e.debugClickRow(3)
                 ? null : "the click did nothing")
             .waitTicks(20)
-            .check("the click switched the numbers off", mc -> Stage.dummy(mc).showsNumbers() ? "still on" : null);
+            .check("the click switched the numbers off", mc -> Stage.dummy(mc).showsNumbers() ? "still on" : null)
+            .check("the tally starts off", mc -> Stage.dummy(mc).showsTally() ? "on" : null);
         s.run(mc -> mc.gui.setScreen(null)).waitTicks(5);
         Stage.close(s);
     }

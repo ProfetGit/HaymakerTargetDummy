@@ -28,7 +28,7 @@ import org.joml.Vector3f;
 
 /** The dummy's editor, in the look of the shared Profet settings screen. Every click is sent at once. */
 public final class DummyEditor extends Screen {
-    private static final int W = 392, H = 218, LEFT = 128, HEAD = 28, FOOT = 32, ROW = 26, SIZE = 8;
+    private static final int W = 392, H = 192, LEFT = 128, HEAD = 28, FOOT = 32, ROW = 26, SIZE = 8;
 
     /** One line: a name and either arrows round a value, or a switch ({@code value} null). */
     private record Line(String name, Supplier<String> value, Supplier<Boolean> on, Runnable back, Runnable next) {}
@@ -63,8 +63,6 @@ public final class DummyEditor extends Screen {
             EditPayload.Field.STYLE, true);
         String[] grips = {"side", "ahead", "raised", "turned"};
         choice("grip", () -> text("grip." + grips[dummy.grip()]), dummy::grip, Dummy.GRIPS, EditPayload.Field.GRIP, false);
-        lines.add(new Line(text("label.facing"), () -> text("facing." + Math.floorMod(Math.round(dummy.getYRot() / 90), 4)),
-            null, () -> send(EditPayload.Field.TURN, -1), () -> send(EditPayload.Field.TURN, 1)));
         toggle("numbers", dummy::showsNumbers, EditPayload.Field.NUMBERS);
         toggle("tally", dummy::showsTally, EditPayload.Field.TALLY);
     }

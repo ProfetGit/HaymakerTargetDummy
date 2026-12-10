@@ -98,7 +98,7 @@ public final class Dummy extends LivingEntity {
         entityData.define(STYLE, (byte) -1);
         entityData.define(GRIP, (byte) DEFAULT_GRIP);
         entityData.define(NUMBERS, true);
-        entityData.define(TALLY, true);
+        entityData.define(TALLY, false);
     }
 
     public int eyes() {
@@ -130,10 +130,6 @@ public final class Dummy extends LivingEntity {
             case GRIP -> this.entityData.set(GRIP, (byte) Mth.clamp(value, 0, GRIPS - 1));
             case NUMBERS -> this.entityData.set(NUMBERS, value != 0);
             case TALLY -> this.entityData.set(TALLY, value != 0);
-            case TURN -> {
-                this.setYRot(Mth.wrapDegrees(this.getYRot() + Math.signum(value) * 22.5F));
-                this.setYHeadRot(this.getYRot());
-            }
             case PICK_UP -> pickUp(player);
         }
     }
@@ -145,7 +141,7 @@ public final class Dummy extends LivingEntity {
         output.putByte("Style", this.entityData.get(STYLE));
         output.putByte("Grip", this.entityData.get(GRIP));
         output.putBoolean("Numbers", showsNumbers());
-        output.putBoolean("Tally", showsTally());
+        output.putBoolean("ShowTally", showsTally());
     }
 
     @Override
@@ -155,7 +151,7 @@ public final class Dummy extends LivingEntity {
         this.entityData.set(STYLE, input.getByteOr("Style", (byte) -1));
         this.entityData.set(GRIP, input.getByteOr("Grip", (byte) DEFAULT_GRIP));
         this.entityData.set(NUMBERS, input.getBooleanOr("Numbers", true));
-        this.entityData.set(TALLY, input.getBooleanOr("Tally", true));
+        this.entityData.set(TALLY, input.getBooleanOr("ShowTally", false));
     }
 
     /** The arrows stuck in it, oldest first. */
@@ -334,11 +330,6 @@ public final class Dummy extends LivingEntity {
     public void setRemainingFireTicks(int ticks) {
         if (this.ticking && ticks > 0 && ticks > this.getRemainingFireTicks()) return;
         super.setRemainingFireTicks(ticks);
-    }
-
-    @Override
-    public boolean displayFireAnimation() {
-        return false;
     }
 
     @Override
