@@ -1,16 +1,19 @@
--- Straw texture for the knocked-off chips, in the dummy's own hay colours: stalks running down, lit edge and shadow.
+-- Flying straw: three flat blades (5 x 6 each, side by side) in the dummy's own hay colours.
 local out = app.params["out"]
 local s = Sprite(16, 16, ColorMode.RGB)
 local img = s.cels[1].image
 local function c(hex) return app.pixelColor.rgba(hex >> 16 & 255, hex >> 8 & 255, hex & 255, 255) end
-local stalks = { {0xeebc58, 0xd6993a}, {0xdca23f, 0xb27124}, {0xe9bd6c, 0xd19132}, {0xd29b4c, 0x956a30} }
-math.randomseed(7)
-for x = 0, 15 do
-  local stalk = stalks[(x % 4) + 1]
-  for y = 0, 15 do
-    local shade = (math.random() < 0.22) and stalk[2] or stalk[1]
-    if (y + x * 5) % 11 == 0 then shade = 0xb27124 end
-    img:drawPixel(x, y, c(shade))
+local tone = { ["2"] = c(0xbf7a2c), ["3"] = c(0xda983c), ["4"] = c(0xeebc58) }
+local blades = {
+  { "...4.", "...4.", "..33.", "..3..", ".33..", ".2..." },
+  { ".4...", ".3...", ".3...", ".33..", "..3..", "..2.." },
+  { "4...4", "3...3", "33.33", ".333.", "..3..", "..2.." } }
+for b, rows in ipairs(blades) do
+  for y, row in ipairs(rows) do
+    for x = 1, 5 do
+      local t = tone[row:sub(x, x)]
+      if t then img:drawPixel((b - 1) * 5 + x - 1, y - 1, t) end
+    end
   end
 end
 s:saveCopyAs(out)

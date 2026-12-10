@@ -167,6 +167,20 @@ local function paint(face)
       end
     end
   end
+  -- flat straw: a fan of 1 px blades (5 wide) per stalk length n, n + 1 tall, at (16 * n, 64) and mirrored beside it
+  local BLADES = {
+    [2] = {"4.4.4", "3.3.3", ".333."},
+    [3] = {"..4..", "4.3.4", "3.3.3", ".333."},
+    [4] = {"..4..", "4.3..", "3.3.4", ".333.", "..3.."},
+    [5] = {".4...", ".3..4", "43..3", ".3.33", ".333.", "..2.."} }
+  for n, rows in pairs(BLADES) do
+    for j, row in ipairs(rows) do
+      for i = 1, 5 do
+        local k = tonumber(row:sub(i, i))
+        if k then img:putPixel(16 * n + i - 1, 63 + j, STRAW[k]); img:putPixel(16 * n + 10 - i, 63 + j, STRAW[k]) end
+      end
+    end
+  end
   local spr = Sprite(L.w, L.h, ColorMode.RGB)
   local cel = spr.cels[1] or spr:newCel(spr.layers[1], 1)
   cel.image = img

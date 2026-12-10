@@ -26,7 +26,6 @@ import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -97,27 +96,19 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
     }
 
     /** A little box of straw, textured at the model's 16 pixels a block. */
+    /** A flat pixel blade, one of three on the chip texture, seen from both sides. */
     private static void chip(PoseStack.Pose pose, VertexConsumer buffer, Reaction.Piece piece, int light) {
         Chip chip = piece.chip();
         Chip.At at = piece.at();
         Quaternionf turn = new Quaternionf().rotationY(at.yaw()).rotateX(at.pitch()).rotateZ(at.roll());
-        float hx = chip.width / 32.0F * at.scale(), hy = chip.length / 32.0F * at.scale(), hz = chip.depth / 32.0F * at.scale();
-        for (Direction face : Direction.values()) {
-            Vector3f n = new Vector3f(face.getStepX(), face.getStepY(), face.getStepZ());
-            Vector3f a = switch (face.getAxis()) {
-                case X -> new Vector3f(0, 0, 1);
-                case Y, Z -> new Vector3f(1, 0, 0);
-            };
-            Vector3f b = face.getAxis() == Direction.Axis.Y ? new Vector3f(0, 0, 1) : new Vector3f(0, 1, 0);
-            int w = face.getAxis() == Direction.Axis.X ? chip.depth : chip.width;
-            int h = face.getAxis() == Direction.Axis.Y ? chip.depth : chip.length;
-            float u0 = chip.u / 16.0F, v0 = chip.v / 16.0F, u1 = u0 + w / 16.0F, v1 = v0 + h / 16.0F;
-            Vector3f normal = turn.transform(new Vector3f(n));
+        float hx = 2.5F / 16.0F * at.scale(), hy = 3.0F / 16.0F * at.scale();
+        float u0 = chip.u % 3 * 5 / 16.0F, u1 = u0 + 5 / 16.0F, v1 = 6 / 16.0F;
+        for (int side : new int[] {-1, 1}) {
+            Vector3f normal = turn.transform(new Vector3f(0, 0, side));
             for (int i = 0; i < 4; i++) {
                 float s = i == 0 || i == 3 ? -1 : 1, t = i < 2 ? -1 : 1;
-                Vector3f p = new Vector3f(a).mul(s).add(new Vector3f(b).mul(t)).add(n).mul(hx, hy, hz);
-                turn.transform(p).add((float) at.x(), (float) at.y(), (float) at.z());
-                buffer.addVertex(pose, p.x, p.y, p.z).setColor(-1).setUv(s < 0 ? u0 : u1, t < 0 ? v0 : v1)
+                Vector3f p = turn.transform(new Vector3f(s * hx, t * hy, 0)).add((float) at.x(), (float) at.y(), (float) at.z());
+                buffer.addVertex(pose, p.x, p.y, p.z).setColor(-1).setUv(s < 0 ? u0 : u1, t < 0 ? v1 : 0)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
             }
         }

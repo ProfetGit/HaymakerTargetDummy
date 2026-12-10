@@ -36,31 +36,31 @@ final class DummyMesh {
             .texOffs(32, 50).addBox(-5, -15, -5, 3, 2, 1)
             .texOffs(0, 50).addBox(-5, -14, -7, 1, 3, 1),
             PartPose.offset(0, -6, 0));
-        body.addOrReplaceChild("straw_s0", CubeListBuilder.create().texOffs(206, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        body.addOrReplaceChild("straw_s0", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(9.5F, -5, 3, -0.4363F, 0, 1.1345F));
-        body.addOrReplaceChild("straw_s1", CubeListBuilder.create().texOffs(250, 41).addBox(-0.5F, -3, -0.5F, 1, 3, 1),
+        body.addOrReplaceChild("straw_s1", CubeListBuilder.create().texOffs(48, 64).addBox(-2.5F, -4, 0, 5, 4, 0).texOffs(48, 59).addBox(0, -4, -2.5F, 0, 4, 5),
             PartPose.offsetAndRotation(-9.5F, -7, -2, 0.3491F, 0, -1.3090F));
-        body.addOrReplaceChild("straw_s2", CubeListBuilder.create().texOffs(210, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        body.addOrReplaceChild("straw_s2", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(-3, -9.5F, 8, -1.1345F, 0, -0.2618F));
-        body.addOrReplaceChild("straw_n0", CubeListBuilder.create().texOffs(214, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        body.addOrReplaceChild("straw_n0", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(4, -13.5F, -2, 0.4363F, 0, 1.2217F));
-        body.addOrReplaceChild("straw_n1", CubeListBuilder.create().texOffs(218, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        body.addOrReplaceChild("straw_n1", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(-4, -13.5F, -2, 0.3491F, 0, -1.3090F));
-        body.addOrReplaceChild("straw_n2", CubeListBuilder.create().texOffs(222, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        body.addOrReplaceChild("straw_n2", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(4, -13.5F, 2, -0.4363F, 0, 1.3963F));
-        body.addOrReplaceChild("straw_n3", CubeListBuilder.create().texOffs(226, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        body.addOrReplaceChild("straw_n3", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(-4, -13.5F, 2, -0.3491F, 0, -1.1345F));
-        body.addOrReplaceChild("straw_n4", CubeListBuilder.create().texOffs(4, 50).addBox(-0.5F, -3, -0.5F, 1, 3, 1),
+        body.addOrReplaceChild("straw_n4", CubeListBuilder.create().texOffs(48, 64).addBox(-2.5F, -4, 0, 5, 4, 0).texOffs(48, 59).addBox(0, -4, -2.5F, 0, 4, 5),
             PartPose.offsetAndRotation(-2, -14, -4, 1.2217F, 0, -0.6109F));
-        body.addOrReplaceChild("straw_h0", CubeListBuilder.create().texOffs(8, 50).addBox(-0.5F, -3, -0.5F, 1, 3, 1),
+        body.addOrReplaceChild("straw_h0", CubeListBuilder.create().texOffs(48, 64).addBox(-2.5F, -4, 0, 5, 4, 0).texOffs(48, 59).addBox(0, -4, -2.5F, 0, 4, 5),
             PartPose.offsetAndRotation(6, -0.5F, -4, 0.2618F, 0, 2.4435F));
-        body.addOrReplaceChild("straw_h1", CubeListBuilder.create().texOffs(12, 50).addBox(-0.5F, -3, -0.5F, 1, 3, 1),
+        body.addOrReplaceChild("straw_h1", CubeListBuilder.create().texOffs(48, 64).addBox(-2.5F, -4, 0, 5, 4, 0).texOffs(48, 59).addBox(0, -4, -2.5F, 0, 4, 5),
             PartPose.offsetAndRotation(-6, -0.5F, 3, -0.2618F, 0, -2.4435F));
-        body.addOrReplaceChild("straw_h2", CubeListBuilder.create().texOffs(40, 50).addBox(-0.5F, -2, -0.5F, 1, 2, 1),
+        body.addOrReplaceChild("straw_h2", CubeListBuilder.create().texOffs(32, 64).addBox(-2.5F, -3, 0, 5, 3, 0).texOffs(32, 59).addBox(0, -3, -2.5F, 0, 3, 5),
             PartPose.offsetAndRotation(2, 0, -6, 0.6981F, 0, 2.7925F));
-        body.addOrReplaceChild("straw_h3", CubeListBuilder.create().texOffs(44, 50).addBox(-0.5F, -2, -0.5F, 1, 2, 1),
+        body.addOrReplaceChild("straw_h3", CubeListBuilder.create().texOffs(32, 64).addBox(-2.5F, -3, 0, 5, 3, 0).texOffs(32, 59).addBox(0, -3, -2.5F, 0, 3, 5),
             PartPose.offsetAndRotation(-4, 0, -6, 0.6981F, 0, -2.6180F));
-        body.addOrReplaceChild("straw_h4", CubeListBuilder.create().texOffs(48, 50).addBox(-0.5F, -2, -0.5F, 1, 2, 1),
+        body.addOrReplaceChild("straw_h4", CubeListBuilder.create().texOffs(32, 64).addBox(-2.5F, -3, 0, 5, 3, 0).texOffs(32, 59).addBox(0, -3, -2.5F, 0, 3, 5),
             PartPose.offsetAndRotation(-2, 0, 6, -0.6981F, 0, -2.7925F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
             .texOffs(0, 41).addBox(-4, -2, -4, 8, 1, 8)
@@ -75,37 +75,37 @@ final class DummyMesh {
             PartPose.ZERO);
         PartDefinition tuft = head.addOrReplaceChild("tuft", CubeListBuilder.create(),
             PartPose.offset(0, -13, 0));
-        tuft.addOrReplaceChild("straw_t0", CubeListBuilder.create().texOffs(230, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        tuft.addOrReplaceChild("straw_t0", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(0, 0, 0, -0.2094F, 0, -0.1571F));
-        tuft.addOrReplaceChild("straw_t1", CubeListBuilder.create().texOffs(234, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        tuft.addOrReplaceChild("straw_t1", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(1, 0, -1, 0.3142F, 0, 0.6632F));
-        tuft.addOrReplaceChild("straw_t2", CubeListBuilder.create().texOffs(16, 50).addBox(-0.5F, -3, -0.5F, 1, 3, 1),
+        tuft.addOrReplaceChild("straw_t2", CubeListBuilder.create().texOffs(48, 64).addBox(-2.5F, -4, 0, 5, 4, 0).texOffs(48, 59).addBox(0, -4, -2.5F, 0, 4, 5),
             PartPose.offsetAndRotation(-1, 0, 0, -0.1047F, 0, -0.9599F));
-        tuft.addOrReplaceChild("straw_t3", CubeListBuilder.create().texOffs(20, 50).addBox(-0.5F, -3, -0.5F, 1, 3, 1),
+        tuft.addOrReplaceChild("straw_t3", CubeListBuilder.create().texOffs(48, 64).addBox(-2.5F, -4, 0, 5, 4, 0).texOffs(48, 59).addBox(0, -4, -2.5F, 0, 4, 5),
             PartPose.offsetAndRotation(1, 0, 1, -0.4189F, 0, 1.0123F));
-        tuft.addOrReplaceChild("straw_t4", CubeListBuilder.create().texOffs(24, 50).addBox(-0.5F, -3, -0.5F, 1, 3, 1),
+        tuft.addOrReplaceChild("straw_t4", CubeListBuilder.create().texOffs(48, 64).addBox(-2.5F, -4, 0, 5, 4, 0).texOffs(48, 59).addBox(0, -4, -2.5F, 0, 4, 5),
             PartPose.offsetAndRotation(-1, 0, -1, 0.7330F, 0, -0.4538F));
-        tuft.addOrReplaceChild("straw_t5", CubeListBuilder.create().texOffs(238, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        tuft.addOrReplaceChild("straw_t5", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(1.5F, 0.5F, 0, -0.2443F, 0, 1.8850F));
-        tuft.addOrReplaceChild("straw_t6", CubeListBuilder.create().texOffs(28, 50).addBox(-0.5F, -3, -0.5F, 1, 3, 1),
+        tuft.addOrReplaceChild("straw_t6", CubeListBuilder.create().texOffs(48, 64).addBox(-2.5F, -4, 0, 5, 4, 0).texOffs(48, 59).addBox(0, -4, -2.5F, 0, 4, 5),
             PartPose.offsetAndRotation(-1.5F, 0.5F, 1, -0.3491F, 0, -2.0595F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
             .texOffs(64, 41).addBox(1, -2, -2, 2, 4, 4)
             .texOffs(154, 41).addBox(3, -1.5F, -1.5F, 4, 3, 3)
             .texOffs(76, 41).addBox(7, -2, -2, 2, 4, 4),
             PartPose.offsetAndRotation(8, -9, 0, 0, 0, -0.2094F));
-        left_arm.addOrReplaceChild("straw_left_up", CubeListBuilder.create().texOffs(182, 41).addBox(-0.5F, -5, -0.5F, 1, 5, 1),
+        left_arm.addOrReplaceChild("straw_left_up", CubeListBuilder.create().texOffs(80, 64).addBox(-2.5F, -6, 0, 5, 6, 0).texOffs(80, 59).addBox(0, -6, -2.5F, 0, 6, 5),
             PartPose.offsetAndRotation(2, -1.5F, 1, 0, 0, 0.8727F));
-        left_arm.addOrReplaceChild("straw_left_dn", CubeListBuilder.create().texOffs(242, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        left_arm.addOrReplaceChild("straw_left_dn", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(2, 1.5F, -1, 0, 0, 2.2340F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
             .texOffs(88, 41).addBox(-3, -2, -2, 2, 4, 4)
             .texOffs(168, 41).addBox(-7, -1.5F, -1.5F, 4, 3, 3)
             .texOffs(100, 41).addBox(-9, -2, -2, 2, 4, 4),
             PartPose.offsetAndRotation(-8, -9, 0, 0, 0, 0.2094F));
-        right_arm.addOrReplaceChild("straw_right_up", CubeListBuilder.create().texOffs(186, 41).addBox(-0.5F, -5, -0.5F, 1, 5, 1),
+        right_arm.addOrReplaceChild("straw_right_up", CubeListBuilder.create().texOffs(80, 64).addBox(-2.5F, -6, 0, 5, 6, 0).texOffs(80, 59).addBox(0, -6, -2.5F, 0, 6, 5),
             PartPose.offsetAndRotation(-2, -1.5F, 1, 0, 0, -0.8727F));
-        right_arm.addOrReplaceChild("straw_right_dn", CubeListBuilder.create().texOffs(246, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
+        right_arm.addOrReplaceChild("straw_right_dn", CubeListBuilder.create().texOffs(64, 64).addBox(-2.5F, -5, 0, 5, 5, 0).texOffs(64, 59).addBox(0, -5, -2.5F, 0, 5, 5),
             PartPose.offsetAndRotation(-2, 1.5F, -1, 0, 0, -2.2340F));
         return LayerDefinition.create(mesh, 256, 128);
     }
