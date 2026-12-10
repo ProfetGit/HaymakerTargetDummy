@@ -29,6 +29,7 @@ final class Scenarios {
         if (only.equals("all") || only.contains("rules")) RulesScene.add(s);
         if (only.equals("all") || only.contains("arrows")) ArrowScene.add(s);
         if (only.equals("all") || only.contains("reactions")) ReactionScene.add(s);
+        if (only.contains("moves") || only.contains("crits")) MovesScene.add(s);
         if (only.equals("all") || only.contains("kinds")) kinds(s);
         if (only.equals("all") || only.contains("extras")) ExtrasScene.add(s);
         if (only.equals("all") || only.contains("editor")) EditorScene.add(s);

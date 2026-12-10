@@ -17,6 +17,10 @@ import net.minecraft.world.phys.Vec3;
 public final class Reaction {
     /** Self-test: when set, the time of every reaction in ticks, so captured frames are exact. */
     public static double testTime = Double.NaN;
+    /** Self-test: which crit plays; -1 is by chance. */
+    public static int testCrit = -1;
+    private static final Random RANDOM = new Random();
+    private int lastCrit = -1;
 
     /** Seconds over which a new hit takes over from the motion it interrupted. */
     private static final double BLEND = 0.12;
@@ -58,7 +62,15 @@ public final class Reaction {
         pose(now - SAMPLE * 20, before);
 
         this.impact = impact(dummy, hit);
-        this.style = style(dummy.style() < 0 ? Config.get().reaction : Config.REACTIONS.get(dummy.style()));
+        ReactionStyle base = style(dummy.style() < 0 ? Config.get().reaction : Config.REACTIONS.get(dummy.style()));
+        Move move = Move.of(hit);
+        if (hit.crit()) {
+            // one of three, never the one before: the weapon's own (0), launched, knocked out
+            int take = testCrit >= 0 ? testCrit : (lastCrit < 0 ? RANDOM.nextInt(3) : (lastCrit + 1 + RANDOM.nextInt(2)) % 3);
+            lastCrit = take;
+            if (take > 0) move = take == 1 ? Move.LAUNCH : Move.KNOCKOUT;
+        }
+        this.style = move == null ? base : new MoveStyle(move, base);
         this.start = now;
 
         DummyPose first = new DummyPose(), second = new DummyPose();

@@ -1,5 +1,7 @@
 package io.github.profetgit.whimsydummy.entity;
 
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import net.minecraft.tags.ItemTags;
 import io.github.profetgit.whimsydummy.Config;
 import io.github.profetgit.whimsydummy.Tune;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
@@ -235,7 +237,8 @@ public final class Dummy extends LivingEntity {
         Vec3 pos = hitPosition(source);
         Impact impact = impact(source, pos);
         HitPayload hit = new HitPayload(this.getId(), amount, kind(source), crit,
-            attacker != null ? attacker.getId() : -1, pos, impact.point, impact.push);
+            attacker != null ? attacker.getId() : -1, pos, impact.point, impact.push,
+            weapon(source));
         if (sentListener != null) sentListener.accept(hit);
         if (attacker != null || direct != null) signal(level, amount, direct instanceof AbstractArrow ? 20 : 8);
         for (ServerPlayer player : PlayerLookup.tracking(this)) ServerPlayNetworking.send(player, hit);
@@ -264,6 +267,22 @@ public final class Dummy extends LivingEntity {
             return HitPayload.Kind.MAGIC;
         }
         return source.getDirectEntity() != null ? HitPayload.Kind.HIT : HitPayload.Kind.OTHER;
+    }
+
+    private static HitPayload.Weapon weapon(DamageSource source) {
+        Entity direct = source.getDirectEntity();
+        if (direct instanceof ThrownTrident) return HitPayload.Weapon.SPEAR;
+        if (!(direct instanceof LivingEntity attacker)) return HitPayload.Weapon.NONE;
+        ItemStack held = attacker.getMainHandItem();
+        if (held.isEmpty()) return HitPayload.Weapon.FIST;
+        if (held.is(Items.MACE)) return HitPayload.Weapon.MACE;
+        if (held.is(Items.TRIDENT) || held.is(ItemTags.SPEARS)) return HitPayload.Weapon.SPEAR;
+        if (held.is(ItemTags.SWORDS)) return HitPayload.Weapon.SWORD;
+        if (held.is(ItemTags.AXES)) return HitPayload.Weapon.AXE;
+        if (held.is(ItemTags.PICKAXES)) return HitPayload.Weapon.PICKAXE;
+        if (held.is(ItemTags.SHOVELS)) return HitPayload.Weapon.SHOVEL;
+        if (held.is(ItemTags.HOES)) return HitPayload.Weapon.HOE;
+        return HitPayload.Weapon.NONE;
     }
 
     /** Where the number pops: a projectile's impact, else chest height on the side the damage came from. */
