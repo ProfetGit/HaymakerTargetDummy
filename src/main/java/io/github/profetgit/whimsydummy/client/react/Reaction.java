@@ -9,6 +9,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
+import java.util.function.DoubleBinaryOperator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -34,6 +39,10 @@ public final class Reaction {
     /** The rope's pendulum when it was last pushed: angle and speed toward x and z. */
     private final double[] rope = new double[4];
     private double ropeStart;
+    /** How torn open it is, 0 to 1, as of the last hit. */
+    private double wear, wornAt;
+    /** A hit's share of a full fray; seconds of quiet before the seams close, and how long they take. */
+    private static final double WEAR = 0.06, QUIET = 4, MEND = 1.8;
     private static final double SWING = 3.5, SETTLE = 0.4, KICK = 2.4, WIDEST = 1.3;
     private final DummyPose offset = new DummyPose();
     private final DummyPose drift = new DummyPose();
@@ -59,6 +68,8 @@ public final class Reaction {
         pose(now - SAMPLE * 20, before);
 
         this.impact = impact(dummy, hit);
+        wear = Math.min(1, wear(now) + WEAR + 0.03 * impact.strength() + (hit.crit() ? 0.06 : 0));
+        wornAt = now;
         if (dummy.drop() > 0) push(dummy, now);
         Move move = Move.of(hit);
         if (hit.crit()) {
@@ -85,7 +96,10 @@ public final class Reaction {
         }
 
         Random random = new Random(impact.seed());
-        bursts.add(new Burst(now, style.chips(impact, random)));
+        DoubleBinaryOperator ground = ground(dummy);
+        List<Chip> chips = style.chips(impact, random);
+        chips.forEach(chip -> chip.over(ground));
+        bursts.add(new Burst(now, chips));
         if (bursts.size() > 4) bursts.removeFirst();
         // bigger hits ring higher
         float tier = 0.85F + 0.35F * Math.min(1, hit.amount() / 20.0F);
@@ -120,6 +134,32 @@ public final class Reaction {
             out[i + 2] = fade * ((b * SWING - SETTLE * rope[i]) * cos - (rope[i] * SWING + SETTLE * b) * sin);
         }
         return out;
+    }
+
+    /**
+     * How high the ground is under a spot beside the dummy, from its feet. Holds no reference to the dummy, which
+     * would keep it in {@link #ALL} for ever.
+     */
+    public static DoubleBinaryOperator ground(Dummy dummy) {
+        Level level = dummy.level();
+        double px = dummy.getX(), py = dummy.getY(), pz = dummy.getZ();
+        return (x, z) -> {
+            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+            at.set(Mth.floor(px + x), Mth.floor(py + 0.5), Mth.floor(pz + z));
+            for (int i = 0; i < 32; i++, at.move(Direction.DOWN)) {
+                VoxelShape shape = level.getBlockState(at).getCollisionShape(level, at);
+                if (shape.isEmpty()) continue;
+                double top = at.getY() + shape.max(Direction.Axis.Y) - py;
+                if (top <= 0.6) return top;
+            }
+            return -32;
+        };
+    }
+
+    /** How torn it is now: it holds while the blows keep coming, then stitches itself back up. */
+    public float wear(double now) {
+        double quiet = (now - wornAt) / 20.0;
+        return (float) (wear * (1 - Curve.smooth(QUIET, QUIET + MEND, quiet)));
     }
 
     /** Where the rope stands now: radians toward x and z. */

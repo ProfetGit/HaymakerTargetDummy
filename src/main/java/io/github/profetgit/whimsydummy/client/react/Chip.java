@@ -1,6 +1,7 @@
 package io.github.profetgit.whimsydummy.client.react;
 
 import java.util.Random;
+import java.util.function.DoubleBinaryOperator;
 import net.minecraft.world.phys.Vec3;
 
 /** One piece of straw knocked loose. Its whole flight follows from the numbers it starts with. */
@@ -18,6 +19,8 @@ public final class Chip {
     private float yaw;
     private double firstLanding, secondLanding;
     private Vec3 bounceFrom, bounceVelocity;
+    /** The ground's height under a spot, from the dummy's feet; null where it is level with them. */
+    private DoubleBinaryOperator ground;
 
     private Chip(int width, int depth, int length, Random random) {
         this.width = width;
@@ -62,6 +65,13 @@ public final class Chip {
         return this;
     }
 
+    /** Lands it on the world as it is, however far down that is. */
+    Chip over(DoubleBinaryOperator ground) {
+        this.ground = ground;
+        bounceFrom = null;
+        return settle();
+    }
+
     /** Call once, after the settings. */
     Chip settle() {
         firstLanding = landing(from, velocity);
@@ -82,8 +92,10 @@ public final class Chip {
     }
 
     /** The plinth's top where it is under the chip, else the ground; half a pixel of straw above either. */
-    private static double floor(double x, double z) {
-        return Math.abs(x) <= 5 / 16.0 && Math.abs(z) <= 5 / 16.0 ? 2.5 / 16 : 0.5 / 16;
+    private double floor(double x, double z) {
+        double y = ground == null ? 0 : ground.applyAsDouble(x, z);
+        boolean plinth = y > -0.05 && Math.abs(x) <= 5 / 16.0 && Math.abs(z) <= 5 / 16.0;
+        return y + (plinth ? 2.5 / 16 : 0.5 / 16);
     }
 
     private double landing(Vec3 p, Vec3 speed) {

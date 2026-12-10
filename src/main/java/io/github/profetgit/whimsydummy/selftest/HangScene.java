@@ -65,6 +65,24 @@ final class HangScene {
             }).waitTicks(1);
             Stage.still(s, String.format("hang_%02d", i));
         }
+        // the DPS line under a hanging dummy
+        s.server(server -> {
+                var p = Arena.player(server);
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.level().getEntitiesOfClass(Dummy.class, new net.minecraft.world.phys.AABB(beam()).inflate(8)).get(0)
+                    .edit(p, io.github.profetgit.whimsydummy.net.EditPayload.Field.TALLY, 1);
+                p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            })
+            .waitTicks(20)
+            .run(mc -> {
+                Reaction.testTime = Double.NaN;
+                if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                blow(mc, HitPayload.Weapon.SWORD, false);
+            })
+            .waitTicks(30);
+        Stage.still(s, "hang_tally");
+        s.check("the tally is drawn", mc -> io.github.profetgit.whimsydummy.client.Tally.lastDrawn != null ? null : "nothing")
+            .run(mc -> mc.gui.hud.toggle());
         // a tipped arrow shot into it comes back out as the same arrow
         s.server(server -> {
                 Reaction.testTime = Double.NaN;

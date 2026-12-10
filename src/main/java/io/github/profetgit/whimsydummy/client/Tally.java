@@ -8,14 +8,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.phys.Vec3;
 
-/** The streak above a dummy: total, damage per second, last hit and hit count of whoever hit it last. */
+/** The damage per second above a dummy, for whoever hit it last. */
 public final class Tally {
     private static final double QUIET = 4, LINGER = 2, FADE = 0.5;
 
     private static final class Streak {
         double total, length, quiet;
-        float last;
-        int hits;
     }
 
     private static final class Board {
@@ -36,8 +34,6 @@ public final class Tally {
         else s.length += s.quiet;
         s.quiet = 0;
         s.total += hit.amount();
-        s.last = hit.amount();
-        s.hits++;
         board.latest = hit.attacker();
     }
 
@@ -59,20 +55,19 @@ public final class Tally {
             if (!(mc.level.getEntity(id) instanceof Dummy dummy) || !dummy.showsTally() || !mc.player.hasLineOfSight(dummy)) return;
             if (mc.gui.screen() instanceof DummyEditor) return;
             Streak s = board.streaks.get(board.latest);
-            Vec3 above = dummy.position().add(0, 2.65, 0);
+            // a hanging dummy has its beam where the line would go, so it reads under the sack instead
+            boolean hanging = dummy.drop() > 0;
+            Vec3 above = dummy.position().add(0, hanging ? 0.1 : 2.65, 0);
             double[] at = pass.project(above);
             if (at == null) return;
             double scale = Math.clamp(0.4 * at[2] / 8.0, 0.6, 1.5);
             double alpha = Math.clamp((QUIET + LINGER - s.quiet) / FADE, 0, 1);
-            String top = I18n.get("whimsy_dummy.tally.damage", HitNumbers.format((float) s.total),
-                HitNumbers.format((float) (s.total / Math.max(1, s.length))));
-            String bottom = I18n.get("whimsy_dummy.tally.hits", HitNumbers.format(s.last), s.hits);
+            String line = I18n.get("whimsy_dummy.tally.dps", HitNumbers.format((float) (s.total / Math.max(1, s.length))));
             if (board.streaks.size() > 1 && mc.level.getEntity(board.latest) != null) {
-                bottom = mc.level.getEntity(board.latest).getName().getString() + ": " + bottom;
+                line = mc.level.getEntity(board.latest).getName().getString() + ": " + line;
             }
-            pass.digits(top, -1, at[0], at[1] - 11 * scale, scale, 0xFFE9B0, alpha);
-            pass.digits(bottom, -1, at[0], at[1], scale, 0xD8D8D8, alpha);
-            lastDrawn = top + " | " + bottom;
+            pass.digits(line, -1, at[0], hanging ? at[1] : at[1] - 11 * scale, scale, 0xFFE9B0, alpha);
+            lastDrawn = line;
         });
     }
 }

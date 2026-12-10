@@ -245,6 +245,7 @@ public final class DummyEditor extends Screen {
             .createRenderState(dummy, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         state.shadowPieces.clear();
         ((DummyRenderState) state).drop = 0;
+        ((DummyRenderState) state).wear = 0;
         state.nameTag = null;
         state.outlineColor = 0;
         state.bodyRot = 180 + turn;

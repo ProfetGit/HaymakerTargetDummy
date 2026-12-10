@@ -5,7 +5,7 @@
   swinging far and back into your next hit.
   Size: medium (a few days).
 
-- [ ] Frays as you beat it
+- [x] Frays as you beat it
   A long combo splits seams, leaks straw and piles it on the ground;
   after a few quiet seconds it stitches itself back up.
   Size: medium (a few days).

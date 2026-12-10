@@ -31,6 +31,7 @@ final class Scenarios {
         if (only.contains("moves") || only.contains("crits")) MovesScene.add(s);
         if (only.contains("hand")) HandScene.add(s);
         if (only.equals("all") || only.contains("hang")) HangScene.add(s);
+        if (only.equals("all") || only.contains("fray")) FrayScene.add(s);
         if (only.equals("all") || only.contains("kinds")) kinds(s);
         if (only.equals("all") || only.contains("extras")) ExtrasScene.add(s);
         if (only.equals("all") || only.contains("editor")) EditorScene.add(s);

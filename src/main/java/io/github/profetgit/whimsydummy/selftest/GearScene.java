@@ -25,7 +25,7 @@ final class GearScene {
                 Stage.hit(mc, 9, false, new Vec3(0.3, 0.85, 0.45), new Vec3(-0.8, 0, -0.6));
             })
             .waitTicks(40)
-            .check("tally shows the streak", mc -> Tally.lastDrawn != null && Tally.lastDrawn.startsWith("16 damage")
+            .check("tally shows the streak", mc -> Tally.lastDrawn != null && Tally.lastDrawn.equals("16 DPS")
                 ? null : String.valueOf(Tally.lastDrawn));
         Stage.still(s, "gear_tally");
         s.server(server -> {
