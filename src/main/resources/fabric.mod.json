@@ -19,9 +19,6 @@
     ],
     "client": [
       "io.github.profetgit.whimsydummy.client.WhimsyDummyClient"
-    ],
-    "modmenu": [
-      "io.github.profetgit.whimsydummy.client.ModMenuEntry"
     ]
   },
   "mixins": [

@@ -1,5 +1,7 @@
 package io.github.profetgit.whimsydummy.client;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -39,6 +41,8 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
     private static final Identifier LIDS = WhimsyDummy.id("textures/entity/dummy_lids.png");
     private static final Identifier STRAW = WhimsyDummy.id("textures/entity/straw_chip.png");
 
+    private static final Identifier ROPE = Identifier.withDefaultNamespace("textures/block/brown_wool.png");
+
     private final DummyModel rest;
     private final ItemModelResolver items;
     private final Map<StuckArrow, ArrowPlacer.Placement> placements = new HashMap<>();
@@ -48,6 +52,7 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         this.rest = new DummyModel(context.bakeLayer(DummyModel.LAYER));
         this.items = context.getItemModelResolver();
         this.addLayer(new HeldItemLayer(this));
+        this.addLayer(new Rope(this));
         this.addLayer(new Arrows(this, new ArrowModel(context.bakeLayer(ModelLayers.ARROW))));
     }
 
@@ -91,8 +96,17 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         state.moving = reaction.pose(now, state.react);
         state.chips = reaction.pieces(now);
         state.arrows = entity.arrows();
+        state.drop = entity.drop();
+        float[] swing = reaction.swing(now);
+        state.swingX = swing[0];
+        state.swingZ = swing[1];
         state.eyes = entity.eyes() < 0 ? Config.get().eyes : Config.EYES.get(entity.eyes());
         state.grip = entity.grip();
+        ItemStack held = entity.getMainHandItem();
+        state.kind = held.is(Items.SHIELD) ? DummyRenderState.Held.SHIELD
+            : held.is(Items.BOW) ? DummyRenderState.Held.BOW
+            : held.is(Items.CROSSBOW) ? DummyRenderState.Held.CROSSBOW
+            : held.is(net.minecraft.tags.ItemTags.AXES) || held.is(net.minecraft.tags.ItemTags.HOES) ? DummyRenderState.Held.TURNED : DummyRenderState.Held.TOOL;
         this.items.updateForLiving(state.hand, entity.getMainHandItem(), ItemDisplayContext.FIXED, entity);
     }
 
@@ -105,6 +119,21 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(STRAW), (pose, buffer) -> {
             for (Reaction.Piece piece : chips) chip(pose, buffer, piece, light);
         });
+    }
+
+    /** Everything hanging turns about the point the rope is tied to. */
+    private static void swing(DummyRenderState state, PoseStack pose) {
+        float angle = (float) Math.hypot(state.swingX, state.swingZ);
+        if (state.drop <= 0 || angle < 1.0E-4F) return;
+        pose.translate(0, state.drop, 0);
+        pose.rotate(new Quaternionf().rotationAxis(angle, -state.swingZ / angle, 0, state.swingX / angle));
+        pose.translate(0, -state.drop, 0);
+    }
+
+    @Override
+    protected void setupRotations(DummyRenderState state, PoseStack pose, float bodyRot, float scale) {
+        super.setupRotations(state, pose, bodyRot, scale);
+        swing(state, pose);
     }
 
     /** A little box of straw, textured at the model's 16 pixels a block. */
@@ -123,6 +152,55 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
                 buffer.addVertex(pose, p.x, p.y, p.z).setColor(-1).setUv(s < 0 ? u0 : u1, t < 0 ? v1 : 0)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
             }
+        }
+    }
+
+    /**
+     * From the tie point down into the head. Drawn as a layer so that its lower end is read off the head's own pose:
+     * whatever a reaction does to the sack, the rope goes with it.
+     */
+    private static final class Rope extends RenderLayer<DummyRenderState, DummyModel> {
+        Rope(DummyRenderer parent) {
+            super(parent);
+        }
+
+        @Override
+        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, DummyRenderState state, float yRot,
+            float xRot) {
+            if (state.drop <= 0) return;
+            PoseStack head = new PoseStack();
+            ModelPart part = getParentModel().root();
+            part.translateAndRotate(head);
+            for (String name : new String[] {"root", "body", "head"}) {
+                part = part.getChild(name);
+                part.translateAndRotate(head);
+            }
+            // just inside the top of the head, so no angle shows a gap
+            Vector3f low = head.last().pose().transformPosition(new Vector3f(0, -(DummyModel.CROWN - 1) / 16, 0));
+            Vector3f high = new Vector3f(0, 1.501F - state.drop, 0);
+            Vector3f along = new Vector3f(high).sub(low);
+            float length = along.length();
+            if (length < 1.0E-4F) return;
+            along.div(length);
+            Vector3f side = new Vector3f(along).cross(0, 0, 1).normalize(1 / 16.0F);
+            Vector3f front = new Vector3f(along).cross(side).normalize(1 / 16.0F);
+            Vector3f[] ring = {new Vector3f(side).add(front), new Vector3f(side).sub(front),
+                new Vector3f(side).negate().sub(front), new Vector3f(front).sub(side)};
+            float v = Math.min(1, length);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(ROPE), (pose, buffer) -> {
+                for (int i = 0; i < 4; i++) {
+                    Vector3f a = ring[i], b = ring[(i + 1) % 4];
+                    Vector3f normal = new Vector3f(a).add(b).normalize();
+                    Vector3f[] corners = {new Vector3f(low).add(a), new Vector3f(low).add(b), new Vector3f(high).add(b),
+                        new Vector3f(high).add(a)};
+                    for (int c = 0; c < 4; c++) {
+                        Vector3f at = corners[c];
+                        buffer.addVertex(pose, at.x, at.y, at.z).setColor(-1)
+                            .setUv(c == 1 || c == 2 ? 2 / 16.0F : 0, c < 2 ? v : 0).setOverlay(OverlayTexture.NO_OVERLAY)
+                            .setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
+                    }
+                }
+            });
         }
     }
 

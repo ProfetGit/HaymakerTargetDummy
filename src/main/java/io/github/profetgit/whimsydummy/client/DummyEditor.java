@@ -37,7 +37,7 @@ public final class DummyEditor extends Screen {
     private final Gfx gfx = new Gfx();
     private final List<Line> lines = new ArrayList<>();
     private float turn = -20;
-    private int left, top, testIn;
+    private int left, top;
 
     private DummyEditor(Dummy dummy) {
         super(Component.translatable("whimsy_dummy.editor.title"));
@@ -58,11 +58,11 @@ public final class DummyEditor extends Screen {
         top = (height - H) / 2;
         lines.clear();
         choice("face", () -> I18n.get("whimsy_dummy.eyes." + Config.EYES.get(eyes())), this::eyes, Config.EYES.size(),
-            EditPayload.Field.EYES, false);
-        choice("style", () -> text("style." + Config.REACTIONS.get(style())), this::style, Config.REACTIONS.size(),
-            EditPayload.Field.STYLE, true);
+            EditPayload.Field.EYES);
         String[] grips = {"side", "ahead", "raised", "turned"};
-        choice("grip", () -> text("grip." + grips[dummy.grip()]), dummy::grip, Dummy.GRIPS, EditPayload.Field.GRIP, false);
+        choice("grip", () -> text("grip." + grips[dummy.grip()]), dummy::grip, Dummy.GRIPS, EditPayload.Field.GRIP);
+        choice("monster", () -> text("monster." + Dummy.MONSTERS[dummy.monster()]), dummy::monster, Dummy.MONSTERS.length,
+            EditPayload.Field.MONSTER);
         toggle("numbers", dummy::showsNumbers, EditPayload.Field.NUMBERS);
         toggle("tally", dummy::showsTally, EditPayload.Field.TALLY);
     }
@@ -71,16 +71,9 @@ public final class DummyEditor extends Screen {
         return dummy.eyes() < 0 ? Config.EYES.indexOf(Config.get().eyes) : dummy.eyes();
     }
 
-    private int style() {
-        return dummy.style() < 0 ? Config.REACTIONS.indexOf(Config.get().reaction) : dummy.style();
-    }
-
-    private void choice(String key, Supplier<String> value, java.util.function.IntSupplier now, int count,
-        EditPayload.Field field, boolean preview) {
+    private void choice(String key, Supplier<String> value, java.util.function.IntSupplier now, int count, EditPayload.Field field) {
         java.util.function.IntConsumer step = by -> {
             send(field, Math.floorMod(now.getAsInt() + by, count));
-            // a new reaction shows itself once the server has answered
-            if (preview) testIn = 6;
         };
         lines.add(new Line(text("label." + key), value, null, () -> step.accept(-1), () -> step.accept(1)));
     }
@@ -107,7 +100,6 @@ public final class DummyEditor extends Screen {
             onClose();
             return;
         }
-        if (testIn > 0 && --testIn == 0) testHit();
     }
 
     @Override
@@ -252,6 +244,7 @@ public final class DummyEditor extends Screen {
         LivingEntityRenderState state = (LivingEntityRenderState) minecraft.getEntityRenderDispatcher().getRenderer(dummy)
             .createRenderState(dummy, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         state.shadowPieces.clear();
+        ((DummyRenderState) state).drop = 0;
         state.nameTag = null;
         state.outlineColor = 0;
         state.bodyRot = 180 + turn;

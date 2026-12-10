@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** One change from the editor screen, player to server. */
 public record EditPayload(int dummy, Field field, int value) implements CustomPacketPayload {
-    public enum Field { EYES, STYLE, GRIP, NUMBERS, TALLY, PICK_UP }
+    public enum Field { EYES, STYLE, GRIP, NUMBERS, TALLY, PICK_UP, MONSTER }
 
     public static final Type<EditPayload> TYPE = new Type<>(WhimsyDummy.id("edit"));
 

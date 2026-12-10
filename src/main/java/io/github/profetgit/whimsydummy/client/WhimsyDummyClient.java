@@ -1,6 +1,5 @@
 package io.github.profetgit.whimsydummy.client;
 
-import io.github.profetgit.profetsettings.ProfetSettings;
 import io.github.profetgit.whimsydummy.Config;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
 import io.github.profetgit.whimsydummy.client.react.Reaction;
@@ -34,7 +33,6 @@ public final class WhimsyDummyClient implements ClientModInitializer {
         });
         Dummy.tallyReset = Tally::reset;
         Dummy.openEditor = DummyEditor::open;
-        ProfetSettings.register(WhimsyDummy.ID, DummySettings::create);
         ClientPlayNetworking.registerGlobalReceiver(HitPayload.TYPE, (hit, context) -> receive(context.client(), hit));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             Config.pollReload();

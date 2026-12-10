@@ -5,7 +5,6 @@ import io.github.profetgit.whimsydummy.net.HitPayload;
 import io.github.profetgit.whimsydummy.client.HitNumbers;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
 import io.github.profetgit.whimsydummy.client.WhimsyDummyClient;
-import io.github.profetgit.profetsettings.ProfetSettings;
 import io.github.profetgit.whimsydummy.entity.Dummy;
 import io.github.profetgit.whimsydummy.Config;
 import java.util.ArrayList;
@@ -30,6 +29,8 @@ final class Scenarios {
         if (only.equals("all") || only.contains("arrows")) ArrowScene.add(s);
         if (only.equals("all") || only.contains("reactions")) ReactionScene.add(s);
         if (only.contains("moves") || only.contains("crits")) MovesScene.add(s);
+        if (only.contains("hand")) HandScene.add(s);
+        if (only.equals("all") || only.contains("hang")) HangScene.add(s);
         if (only.equals("all") || only.contains("kinds")) kinds(s);
         if (only.equals("all") || only.contains("extras")) ExtrasScene.add(s);
         if (only.equals("all") || only.contains("editor")) EditorScene.add(s);
@@ -92,7 +93,6 @@ final class Scenarios {
     private static void model(Script s) {
         int[] at = new int[3];
         boolean[] hudToggled = new boolean[1];
-        int[] scale = new int[1];
         s.run(mc -> {
                 if (!mc.gui.hud.isHidden()) {
                     mc.gui.hud.toggle();
@@ -131,28 +131,7 @@ final class Scenarios {
             s.run(mc -> Config.get().eyes = eyes);
             shot(s, at, "model_face_" + eyes, 0.25, 1.85, 1.05, 1.72);
         }
-        s.run(mc -> {
-                Config.get().eyes = "cross";
-                mc.gui.setScreen(ProfetSettings.screen(null, WhimsyDummy.ID));
-            })
-            .waitTicks(30)
-            .check("settings screen opens", mc -> mc.gui.screen() != null && ProfetSettings.isScreen(mc.gui.screen())
-                ? null : "screen " + mc.gui.screen())
-            .capture("model_settings", 1)
-            .until("model_settings frame written", 200, mc -> !SelfTest.capturing())
-            .run(mc -> {
-                scale[0] = mc.options.guiScale().get();
-                mc.options.guiScale().set(1);
-                mc.resizeGui();
-            })
-            .waitTicks(30)
-            .capture("model_settings_preview", 1)
-            .until("model_settings_preview frame written", 200, mc -> !SelfTest.capturing())
-            .run(mc -> {
-                mc.gui.setScreen(null);
-                mc.options.guiScale().set(scale[0]);
-                mc.resizeGui();
-            });
+        s.run(mc -> Config.get().eyes = "cross");
         s.server(server -> command(server, "time set 11500")).waitTicks(40);
         shot(s, at, "model_golden", -1.6, 1.7, 2.2, 1.2);
         shot(s, at, "model_golden_front", 0, 1.5, 2.5, 1.2);

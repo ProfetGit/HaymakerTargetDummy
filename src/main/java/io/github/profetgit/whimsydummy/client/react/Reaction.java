@@ -24,12 +24,17 @@ public final class Reaction {
 
     /** Seconds over which a new hit takes over from the motion it interrupted. */
     private static final double BLEND = 0.12;
+    private static final double HANG_BLEND = 0.25;
     private static final double SAMPLE = 0.025;
     private static final Map<Dummy, Reaction> ALL = new WeakHashMap<>();
 
     private ReactionStyle style;
     private Impact impact;
     private double start;
+    /** The rope's pendulum when it was last pushed: angle and speed toward x and z. */
+    private final double[] rope = new double[4];
+    private double ropeStart;
+    private static final double SWING = 3.5, SETTLE = 0.4, KICK = 2.4, WIDEST = 1.3;
     private final DummyPose offset = new DummyPose();
     private final DummyPose drift = new DummyPose();
 
@@ -48,21 +53,13 @@ public final class Reaction {
         return Double.isNaN(testTime) ? age : testTime;
     }
 
-    private static ReactionStyle style(String name) {
-        return switch (name) {
-            case "storybook" -> new Storybook();
-            case "cartoon" -> new Cartoon();
-            default -> new ActionsStyle();
-        };
-    }
-
     public void hit(Dummy dummy, HitPayload hit, double now) {
         DummyPose current = new DummyPose(), before = new DummyPose();
         pose(now, current);
         pose(now - SAMPLE * 20, before);
 
         this.impact = impact(dummy, hit);
-        ReactionStyle base = style(dummy.style() < 0 ? Config.get().reaction : Config.REACTIONS.get(dummy.style()));
+        if (dummy.drop() > 0) push(dummy, now);
         Move move = Move.of(hit);
         if (hit.crit()) {
             // one of three, never the one before: the weapon's own (0), launched, knocked out
@@ -70,7 +67,8 @@ public final class Reaction {
             lastCrit = take;
             if (take > 0) move = take == 1 ? Move.LAUNCH : Move.KNOCKOUT;
         }
-        this.style = move == null ? base : new MoveStyle(move, base);
+        ReactionStyle base = new ActionsStyle();
+        this.style = dummy.drop() > 0 ? new HangStyle(move, hit.crit()) : move == null ? base : new MoveStyle(move, base);
         this.start = now;
 
         DummyPose first = new DummyPose(), second = new DummyPose();
@@ -93,6 +91,41 @@ public final class Reaction {
         float tier = 0.85F + 0.35F * Math.min(1, hit.amount() / 20.0F);
         style.sounds(impact, (sound, volume, pitch) -> dummy.level().playLocalSound(dummy.getX(), dummy.getY() + 1,
             dummy.getZ(), sound, SoundSource.NEUTRAL, volume, pitch * tier, false));
+    }
+
+    /** A blow adds to whatever the swing is doing, so one timed well sends it further. */
+    private void push(Dummy dummy, double now) {
+        double[] s = state(now);
+        System.arraycopy(s, 0, rope, 0, 4);
+        ropeStart = now;
+        // the renderer's frame has x the other way round from the model's
+        rope[2] -= impact.x() * KICK * impact.strength();
+        rope[3] += impact.z() * KICK * impact.strength();
+        // only the speed is held back: moving the angle would make the bag jump
+        double angle = Math.hypot(rope[0], rope[1]), speed = Math.hypot(rope[2], rope[3]);
+        if (Math.hypot(angle, speed / SWING) > WIDEST) {
+            double keep = SWING * Math.sqrt(Math.max(0, WIDEST * WIDEST - angle * angle)) / speed;
+            rope[2] *= keep;
+            rope[3] *= keep;
+        }
+    }
+
+    private double[] state(double now) {
+        double t = Math.max(0, (now - ropeStart) / 20.0), fade = Math.exp(-SETTLE * t);
+        double cos = Math.cos(SWING * t), sin = Math.sin(SWING * t);
+        double[] out = new double[4];
+        for (int i = 0; i < 2; i++) {
+            double b = (rope[i + 2] + SETTLE * rope[i]) / SWING;
+            out[i] = fade * (rope[i] * cos + b * sin);
+            out[i + 2] = fade * ((b * SWING - SETTLE * rope[i]) * cos - (rope[i] * SWING + SETTLE * b) * sin);
+        }
+        return out;
+    }
+
+    /** Where the rope stands now: radians toward x and z. */
+    public float[] swing(double now) {
+        double[] s = state(now);
+        return new float[] {(float) s[0], (float) s[1]};
     }
 
     private static Impact impact(Dummy dummy, HitPayload hit) {
@@ -120,8 +153,9 @@ public final class Reaction {
             // spins end on whole turns by themselves
             if (i != DummyPose.SPIN && i != DummyPose.DIZZY) out.v[i] *= rest;
         }
-        if (t < BLEND) {
-            float weight = (float) (1 - Curve.smooth(0, BLEND, t));
+        double blend = style instanceof HangStyle ? HANG_BLEND : BLEND;
+        if (t < blend) {
+            float weight = (float) (1 - Curve.smooth(0, blend, t));
             for (int i = 0; i < out.v.length; i++) out.v[i] += (offset.v[i] + drift.v[i] * (float) t) * weight;
         }
         return true;

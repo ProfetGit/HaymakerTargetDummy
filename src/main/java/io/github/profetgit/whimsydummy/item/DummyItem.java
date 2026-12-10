@@ -26,22 +26,43 @@ public final class DummyItem extends Item {
         super(properties);
     }
 
+    private static final float[] HANG = {2.75F, 2.35F};
+
+    private static boolean free(Level level, Vec3 at) {
+        AABB box = WhimsyDummy.DUMMY.getDimensions().makeBoundingBox(at.x, at.y, at.z);
+        return level.noCollision(null, box) && level.getEntities(null, box).isEmpty();
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (context.getClickedFace() == Direction.DOWN) return InteractionResult.FAIL;
+        boolean under = context.getClickedFace() == Direction.DOWN;
         Level level = context.getLevel();
         BlockPos pos = new BlockPlaceContext(context).getClickedPos();
         ItemStack stack = context.getItemInHand();
         Vec3 at = Vec3.atBottomCenterOf(pos);
-        AABB box = WhimsyDummy.DUMMY.getDimensions().makeBoundingBox(at.x, at.y, at.z);
-        if (!level.noCollision(null, box) || !level.getEntities(null, box).isEmpty()) return InteractionResult.FAIL;
+        float drop = 0;
+        if (under) {
+            // as long a rope as there is room for
+            for (float rope : HANG) {
+                Vec3 low = new Vec3(at.x, context.getClickLocation().y - rope, at.z);
+                if (free(level, low)) {
+                    drop = rope;
+                    at = low;
+                    break;
+                }
+            }
+            if (drop == 0) return InteractionResult.FAIL;
+        } else if (!free(level, at)) {
+            return InteractionResult.FAIL;
+        }
         if (level instanceof ServerLevel server) {
             Dummy dummy = WhimsyDummy.DUMMY.create(server,
                 EntityType.createDefaultStackConfig(server, stack, context.getPlayer()),
                 pos, EntitySpawnReason.SPAWN_ITEM_USE, true, true);
             if (dummy == null) return InteractionResult.FAIL;
             float yaw = Mth.floor((Mth.wrapDegrees(context.getRotation() - 180.0F) + 11.25F) / 22.5F) * 22.5F;
-            dummy.snapTo(dummy.getX(), dummy.getY(), dummy.getZ(), yaw, 0.0F);
+            dummy.snapTo(at.x, under ? at.y : dummy.getY(), at.z, yaw, 0.0F);
+            dummy.hang(drop);
             server.addFreshEntityWithPassengers(dummy);
             level.playSound(null, dummy.getX(), dummy.getY(), dummy.getZ(), SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
             dummy.gameEvent(GameEvent.ENTITY_PLACE, context.getPlayer());

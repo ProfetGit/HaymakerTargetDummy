@@ -39,6 +39,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -69,12 +71,22 @@ public final class Dummy extends LivingEntity {
         SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> TALLY =
         SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.BOOLEAN);
+    /** What it pretends to be, an index into {@link #ACTS_AS}. */
+    private static final EntityDataAccessor<Byte> MONSTER = SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.BYTE);
+    /** Hanging: blocks from its feet up to the underside it hangs from; 0 = standing on its post. */
+    private static final EntityDataAccessor<Float> DROP = SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.FLOAT);
+    public static final String[] MONSTERS = {"none", "undead", "arthropod", "water"};
+    private static final EntityType<?>[] ACTS_AS = {null, EntityTypes.ZOMBIE, EntityTypes.SPIDER, EntityTypes.COD};
     public static final int GRIPS = 4, DEFAULT_GRIP = 3;
     /** Client: opens the editor for this dummy. */
     public static Consumer<Dummy> openEditor;
 
     /** Server: when each stuck arrow falls out, in the same order. */
     private final List<Long> arrowEnds = new ArrayList<>();
+    /** Server: the item each stuck arrow gives back, in the same order; empty for one nobody may pick up. */
+    private final List<ItemStack> quiver = new ArrayList<>();
+    /** Server: arrows kept through a reload, which are no longer stuck and drop at its feet. */
+    private final List<ItemStack> loose = new ArrayList<>();
 
     // No initialisers: LivingEntity's constructor already calls setHealth.
     private boolean counting, ticking;
@@ -101,6 +113,8 @@ public final class Dummy extends LivingEntity {
         entityData.define(GRIP, (byte) DEFAULT_GRIP);
         entityData.define(NUMBERS, true);
         entityData.define(TALLY, false);
+        entityData.define(MONSTER, (byte) 0);
+        entityData.define(DROP, 0.0F);
     }
 
     public int eyes() {
@@ -123,6 +137,43 @@ public final class Dummy extends LivingEntity {
         return this.entityData.get(TALLY);
     }
 
+    public float drop() {
+        return this.entityData.get(DROP);
+    }
+
+    public void hang(float drop) {
+        this.entityData.set(DROP, drop);
+        this.setNoGravity(drop > 0);
+    }
+
+    /** Falls back onto its post once what it hangs from is gone. */
+    private void checkRope() {
+        if (drop() <= 0) return;
+        BlockPos above = BlockPos.containing(this.getX(), this.getY() + drop() + 0.01, this.getZ());
+        if (this.level().getBlockState(above).getCollisionShape(this.level(), above).isEmpty()) hang(0);
+    }
+
+    public int monster() {
+        return Mth.clamp(this.entityData.get(MONSTER), 0, MONSTERS.length - 1);
+    }
+
+    /** The mob it stands in for when an enchantment asks what it is hitting; null = just a dummy. */
+    public EntityType<?> actsAs() {
+        return ACTS_AS[monster()];
+    }
+
+    @Override
+    public boolean isInvertedHealAndHarm() {
+        return monster() == 1;
+    }
+
+    @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        if (monster() > 0 && monster() < 3 && effect.is(MobEffects.POISON)) return false;
+        if (monster() == 1 && effect.is(MobEffects.REGENERATION)) return false;
+        return super.canBeAffected(effect);
+    }
+
     /** Server: one change asked for in the editor, if this player may make it. */
     public void edit(Player player, EditPayload.Field field, int value) {
         if (this.isRemoved() || player.isSpectator() || !player.mayBuild() || player.distanceToSqr(this) > 64) return;
@@ -133,6 +184,10 @@ public final class Dummy extends LivingEntity {
             case NUMBERS -> this.entityData.set(NUMBERS, value != 0);
             case TALLY -> this.entityData.set(TALLY, value != 0);
             case PICK_UP -> pickUp(player);
+            case MONSTER -> {
+                this.entityData.set(MONSTER, (byte) Mth.clamp(value, 0, MONSTERS.length - 1));
+                this.removeAllEffects();
+            }
         }
     }
 
@@ -144,6 +199,11 @@ public final class Dummy extends LivingEntity {
         output.putByte("Grip", this.entityData.get(GRIP));
         output.putBoolean("Numbers", showsNumbers());
         output.putBoolean("ShowTally", showsTally());
+        output.putByte("Monster", this.entityData.get(MONSTER));
+        output.putFloat("Drop", drop());
+        var kept = output.list("Quiver", ItemStack.CODEC);
+        this.loose.forEach(kept::add);
+        for (ItemStack arrow : this.quiver) if (!arrow.isEmpty()) kept.add(arrow);
     }
 
     @Override
@@ -154,6 +214,10 @@ public final class Dummy extends LivingEntity {
         this.entityData.set(GRIP, input.getByteOr("Grip", (byte) DEFAULT_GRIP));
         this.entityData.set(NUMBERS, input.getBooleanOr("Numbers", true));
         this.entityData.set(TALLY, input.getBooleanOr("ShowTally", false));
+        this.entityData.set(MONSTER, input.getByteOr("Monster", (byte) 0));
+        this.entityData.set(DROP, input.getFloatOr("Drop", 0.0F));
+        this.loose.clear();
+        for (ItemStack arrow : input.listOrEmpty("Quiver", ItemStack.CODEC)) this.loose.add(arrow);
     }
 
     /** The arrows stuck in it, oldest first. */
@@ -172,9 +236,12 @@ public final class Dummy extends LivingEntity {
         list.add(new StuckArrow(arrow.position().subtract(this.position()).yRot((float) turn),
             flight.normalize().yRot((float) turn), kind));
         this.arrowEnds.add(level.getGameTime() + Math.round(Tune.get(Tune.ARROW_LIFE) * 20));
+        this.quiver.add(arrow.pickup == AbstractArrow.Pickup.ALLOWED
+            ? arrow.getPickupItemStackOrigin().copyWithCount(1) : ItemStack.EMPTY);
         while (list.size() > (int) Tune.get(Tune.ARROW_MAX)) {
             list.removeFirst();
             this.arrowEnds.removeFirst();
+            fallOut(level, this.quiver.removeFirst());
         }
         this.entityData.set(ARROWS, List.copyOf(list));
     }
@@ -186,8 +253,24 @@ public final class Dummy extends LivingEntity {
         while (!this.arrowEnds.isEmpty() && this.arrowEnds.getFirst() <= now) {
             this.arrowEnds.removeFirst();
             list.removeFirst();
+            fallOut((ServerLevel) this.level(), this.quiver.removeFirst());
         }
         this.entityData.set(ARROWS, List.copyOf(list));
+    }
+
+    private void fallOut(ServerLevel level, ItemStack arrow) {
+        if (!arrow.isEmpty()) this.spawnAtLocation(level, arrow);
+    }
+
+    /** Every arrow that can be had back, and none left stuck. */
+    private List<ItemStack> pullArrows() {
+        List<ItemStack> out = new ArrayList<>(this.loose);
+        for (ItemStack arrow : this.quiver) if (!arrow.isEmpty()) out.add(arrow);
+        this.loose.clear();
+        this.quiver.clear();
+        this.arrowEnds.clear();
+        this.entityData.set(ARROWS, List.of());
+        return out;
     }
 
     /** The player's attack on this dummy this tick is a critical hit. */
@@ -341,7 +424,12 @@ public final class Dummy extends LivingEntity {
         } finally {
             this.ticking = false;
         }
-        if (!this.level().isClientSide()) dropArrows();
+        if (!this.level().isClientSide()) {
+            dropArrows();
+            this.loose.forEach(arrow -> fallOut((ServerLevel) this.level(), arrow));
+            this.loose.clear();
+            checkRope();
+        }
     }
 
     /** Blocks light the dummy from inside its own tick and are ignored; a weapon lights it from the attacker's. */
@@ -363,6 +451,7 @@ public final class Dummy extends LivingEntity {
             if (!worn.isEmpty()) this.spawnAtLocation(level, worn.copy());
             this.setItemSlot(slot, ItemStack.EMPTY);
         }
+        pullArrows().forEach(arrow -> fallOut(level, arrow));
         this.discard();
     }
 
@@ -387,7 +476,17 @@ public final class Dummy extends LivingEntity {
             return InteractionResult.SUCCESS;
         }
         if (held.is(Items.NAME_TAG)) return super.interact(player, hand, location);
-        if (held.isEmpty()) return undress(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        if (held.isEmpty()) {
+            // the arrows come out first, then what it holds
+            if (!arrows().isEmpty()) {
+                if (!this.level().isClientSide()) {
+                    pullArrows().forEach(arrow -> give(player, arrow));
+                    this.playSound(SoundEvents.ITEM_PICKUP, 0.6F, 1.0F);
+                }
+                return InteractionResult.SUCCESS;
+            }
+            return undress(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
         // no armour on a dummy; failing here also stops the click from putting it on the player
         if (isArmour(held)) return InteractionResult.FAIL;
         dress(player, held);
@@ -448,6 +547,7 @@ public final class Dummy extends LivingEntity {
             if (!worn.isEmpty()) give(player, worn.copy());
             this.setItemSlot(slot, ItemStack.EMPTY);
         }
+        pullArrows().forEach(arrow -> give(player, arrow));
         if (!player.hasInfiniteMaterials()) give(player, getPickResult());
         this.playSound(SoundEvents.GRASS_PLACE, 1.0F, 0.8F);
         this.discard();
