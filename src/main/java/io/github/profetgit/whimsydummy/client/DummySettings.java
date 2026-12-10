@@ -16,7 +16,7 @@ public final class DummySettings {
     private DummySettings() {}
 
     public static ModDef create() {
-        ModDef m = new ModDef(WhimsyDummy.ID, "Whimsy Dummy", "Dummy", ProfetSettings.modVersion(WhimsyDummy.ID), t("tagline"),
+        ModDef m = new ModDef(WhimsyDummy.ID, "Haymaker Target Dummy", "Haymaker", ProfetSettings.modVersion(WhimsyDummy.ID), t("tagline"),
             WhimsyDummy.ID + ":icon.png");
         m.onChange = Config::save;
         m.group(t("group.look"),

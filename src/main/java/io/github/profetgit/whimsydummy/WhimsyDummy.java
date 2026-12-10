@@ -34,7 +34,7 @@ import org.slf4j.LoggerFactory;
 /** Common entry. */
 public final class WhimsyDummy implements ModInitializer {
     public static final String ID = "whimsy_dummy";
-    public static final Logger LOG = LoggerFactory.getLogger("Whimsy Dummy");
+    public static final Logger LOG = LoggerFactory.getLogger("Haymaker Target Dummy");
     public static EntityType<Dummy> DUMMY;
     public static Item DUMMY_ITEM;
 
@@ -68,7 +68,7 @@ public final class WhimsyDummy implements ModInitializer {
         }));
         ServerTickEvents.END_SERVER_TICK.register(server -> Config.pollReload());
         commands();
-        LOG.info("Whimsy Dummy loaded");
+        LOG.info("Haymaker Target Dummy loaded");
     }
 
     private static Component lore(String key) {
@@ -81,7 +81,7 @@ public final class WhimsyDummy implements ModInitializer {
             Commands.literal("whimsydummy").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("tune")
                     .executes(c -> {
-                        c.getSource().sendSuccess(() -> Component.literal("Whimsy Dummy: " + Config.describe()), false);
+                        c.getSource().sendSuccess(() -> Component.literal("Haymaker Target Dummy: " + Config.describe()), false);
                         return 1;
                     })
                     .then(Commands.argument("key", StringArgumentType.word())
@@ -92,7 +92,7 @@ public final class WhimsyDummy implements ModInitializer {
                                 c.getSource().sendFailure(Component.literal("Unknown key " + name + ". " + Config.describe()));
                                 return 0;
                             }
-                            c.getSource().sendSuccess(() -> Component.literal("Whimsy Dummy: " + name + " = " + value), true);
+                            c.getSource().sendSuccess(() -> Component.literal("Haymaker Target Dummy: " + name + " = " + value), true);
                             return 1;
                         }))))));
     }

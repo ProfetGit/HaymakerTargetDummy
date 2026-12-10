@@ -1,7 +1,7 @@
 {
-  "whimsy_dummy.name": "Whimsy Dummy",
-  "entity.whimsy_dummy.dummy": "Dummy",
-  "item.whimsy_dummy.dummy": "Dummy",
+  "whimsy_dummy.name": "Haymaker Target Dummy",
+  "entity.whimsy_dummy.dummy": "Target Dummy",
+  "item.whimsy_dummy.dummy": "Target Dummy",
   "whimsy_dummy.lore.place": "Use on the ground to place",
   "whimsy_dummy.lore.dress": "Right click with an item to hand it over, empty hand to take it back",
   "whimsy_dummy.lore.pickup": "Sneak + right click to edit or pick up",

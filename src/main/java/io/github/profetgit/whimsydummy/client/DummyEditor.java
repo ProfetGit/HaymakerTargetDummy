@@ -205,7 +205,7 @@ public final class DummyEditor extends Screen {
         gfx.rect(left, top + H - FOOT, W, 2, Skin.ROW_LINE_DARK);
         gfx.rect(left, top + H - FOOT + 2, W, FOOT - 2, Skin.HEAD);
 
-        gfx.text(Gfx.Face.FIVE_B, "Whimsy Dummy", left + 10, top + 10, SIZE, Skin.TXT, true);
+        gfx.text(Gfx.Face.FIVE_B, "Haymaker", left + 10, top + 10, SIZE, Skin.TXT, true);
         gfx.text(Gfx.Face.TEN, text("title"), left + LEFT + 12, top + 8, 11, Skin.TXT, true);
         int sx = left + 8, sy = top + 24, sw = LEFT - 18, sh = H - FOOT - 32;
         gfx.recessed(sx, sy, sw, sh);
