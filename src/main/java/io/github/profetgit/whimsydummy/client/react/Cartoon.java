@@ -1,5 +1,6 @@
 package io.github.profetgit.whimsydummy.client.react;
 
+import io.github.profetgit.whimsydummy.Sfx;
 import static io.github.profetgit.whimsydummy.client.react.DummyPose.*;
 
 import java.util.ArrayList;
@@ -137,7 +138,7 @@ final class Cartoon implements ReactionStyle {
 
     @Override
     public void sounds(Impact hit, Sounds sounds) {
-        sounds.play(SoundEvents.GRASS_HIT, 1.0F, 1.0F);
+        sounds.play(Sfx.GRASS_HIT, 1.0F, 1.0F);
         if (hit.crit()) sounds.play(SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 1.0F);
     }
 }

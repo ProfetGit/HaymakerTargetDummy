@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
+//? if <26.4
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +27,12 @@ public final class WhimsyDummyClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ModelLayerRegistry.registerModelLayer(DummyModel.LAYER, DummyMesh::create);
+//? if >=26.4 {
+/*        net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER,
+            WhimsyDummy.id("dummy"), (net.minecraft.client.renderer.entity.EntityRendererProvider<io.github.profetgit.whimsydummy.entity.Dummy>) DummyRenderer::new);
+*///?} else {
         EntityRenderers.register(WhimsyDummy.DUMMY, DummyRenderer::new);
+//?}
         HudPass.register(pass -> {
             Tally.draw(pass);
             HitNumbers.draw(pass);

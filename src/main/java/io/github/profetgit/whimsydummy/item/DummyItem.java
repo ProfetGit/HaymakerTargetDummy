@@ -1,11 +1,11 @@
 package io.github.profetgit.whimsydummy.item;
 
+import io.github.profetgit.whimsydummy.Sfx;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
 import io.github.profetgit.whimsydummy.entity.Dummy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -64,7 +64,7 @@ public final class DummyItem extends Item {
             dummy.snapTo(at.x, under ? at.y : dummy.getY(), at.z, yaw, 0.0F);
             dummy.hang(drop);
             server.addFreshEntityWithPassengers(dummy);
-            level.playSound(null, dummy.getX(), dummy.getY(), dummy.getZ(), SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
+            level.playSound(null, dummy.getX(), dummy.getY(), dummy.getZ(), Sfx.GRASS_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
             dummy.gameEvent(GameEvent.ENTITY_PLACE, context.getPlayer());
         }
         stack.consume(1, context.getPlayer());

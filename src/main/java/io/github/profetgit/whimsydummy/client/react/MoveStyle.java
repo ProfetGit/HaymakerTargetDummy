@@ -1,5 +1,6 @@
 package io.github.profetgit.whimsydummy.client.react;
 
+import io.github.profetgit.whimsydummy.Sfx;
 import static io.github.profetgit.whimsydummy.client.react.DummyPose.*;
 
 import java.util.List;
@@ -304,12 +305,12 @@ final class MoveStyle implements ReactionStyle {
             case SWORD -> sounds.play(SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F, 1.0F);
             case AXE -> sounds.play(SoundEvents.AXE_STRIP.value(), 0.8F, 0.9F);
             case MACE -> sounds.play(SoundEvents.ANVIL_LAND, 0.3F, 0.7F);
-            case PICKAXE -> sounds.play(SoundEvents.CHAIN_HIT, 0.8F, 1.2F);
+            case PICKAXE -> sounds.play(Sfx.CHAIN_HIT, 0.8F, 1.2F);
             case SHOVEL -> sounds.play(SoundEvents.NOTE_BLOCK_COW_BELL.value(), 0.7F, 0.8F);
-            case HOE, BLAST -> sounds.play(SoundEvents.WOOL_BREAK, 0.9F, 0.7F);
+            case HOE, BLAST -> sounds.play(Sfx.WOOL_BREAK, 0.9F, 0.7F);
             case FIRE -> sounds.play(SoundEvents.FIRE_EXTINGUISH, 0.4F, 1.4F);
             case MAGIC -> sounds.play(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.0F);
-            case POISON -> sounds.play(SoundEvents.SLIME_BLOCK_HIT, 0.8F, 0.7F);
+            case POISON -> sounds.play(Sfx.SLIME_BLOCK_HIT, 0.8F, 0.7F);
             default -> {
             }
         }

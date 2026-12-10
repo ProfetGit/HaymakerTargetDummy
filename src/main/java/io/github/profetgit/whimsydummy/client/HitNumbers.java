@@ -13,8 +13,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** The numbers in the air: drawn chunky digits, a colour and an icon per kind. Each pops out, hangs, then flies up and fades. */
 public final class HitNumbers {
-    /** Where successive numbers start, in spreads sideways and rows up, so hits in one tick don't cover each other. */
-    private static final int[][] SLOTS = {{0, 0}, {1, 1}, {-1, 1}, {0, 2}, {1, -1}, {-1, -1}};
+    /** Where successive numbers start, in spreads sideways and rows up: a row each, since wide numbers meet sideways. */
+    private static final int[][] SLOTS = {{0, 0}, {1, 1}, {-1, 2}, {0, 3}, {1, -1}, {-1, -2}};
     private static final double ROW = 0.45;
 
     private static final class Num {

@@ -12,18 +12,20 @@ import net.minecraft.world.phys.Vec3;
  */
 final class ReactionScene {
     private static final int LEAD = 6;
+    /** Snappy is the only style left in the game. */
+    private static final String[] STYLES = {"actions"};
 
     private ReactionScene() {}
 
     static void add(Script s) {
         Stage.open(s);
         Stage.camera(s, 1.85, 1.9, 2.35, 1.17);
-        for (String style : Config.REACTIONS) {
+        for (String style : STYLES) {
             clip(s, style, "hit", 144, false, new Vec3(0.3, 0.85, 0.45), new Vec3(-0.8, 0, -0.6));
             clip(s, style, "crit", 156, true, new Vec3(0.3, 0.85, 0.45), new Vec3(-0.8, 0, -0.6));
         }
         Stage.camera(s, 0, 1.55, 3.05, 1.15);
-        for (String style : Config.REACTIONS) {
+        for (String style : STYLES) {
             clip(s, style, "front", 144, false, new Vec3(0.4, 0.85, 0.45), new Vec3(-0.92, 0, -0.4));
         }
         reHit(s);
@@ -56,9 +58,14 @@ final class ReactionScene {
 
     /** Sampled at 60 fps, no angle turns more than 25 degrees (a spin 40) and nothing jumps in one frame. */
     private static void smooth(Script s) {
-        for (String style : Config.REACTIONS) {
-            for (boolean crit : new boolean[] {false, true}) {
-                s.check(style + (crit ? " crit" : " hit") + ": every channel moves without a jump", mc -> {
+        for (String style : STYLES) {
+            // a plain hit, then each of the three crits
+            for (int take = -1; take < 3; take++) {
+                boolean crit = take >= 0;
+                int which = take;
+                String label = style + (crit ? " crit " + take : " hit");
+                s.check(label + ": every channel moves without a jump", mc -> {
+                    Reaction.testCrit = which;
                     Config.get().reaction = style;
                     double start = Stage.freshClock();
                     Stage.hit(mc, 18, crit, new Vec3(0.3, 0.85, 0.45), new Vec3(-0.8, 0, -0.6));
@@ -74,12 +81,13 @@ final class ReactionScene {
                         }
                         last.set(now);
                     }
+                    Reaction.testCrit = -1;
                     for (int i = 0; i < most.length; i++) {
                         boolean scale = i >= DummyPose.SCALE_X && i <= DummyPose.SCALE_Z;
                         double limit = i == DummyPose.DIZZY ? 1 : i == DummyPose.SPIN ? 40 : scale ? 0.1 : 25;
                         if (most[i] > limit) return "channel " + i + " moved " + most[i] + " in one frame";
                     }
-                    WhimsyDummyClient.LOG.info("[selftest] {} {} largest step per frame {}", style, crit ? "crit" : "hit",
+                    WhimsyDummyClient.LOG.info("[selftest] {} largest step per frame {}", label,
                         java.util.Arrays.toString(most));
                     return null;
                 });
@@ -89,7 +97,7 @@ final class ReactionScene {
 
     /** A second hit in the middle of a swing, from the other side: no channel may jump between two samples. */
     private static void reHit(Script s) {
-        for (String style : Config.REACTIONS) {
+        for (String style : STYLES) {
             s.check(style + ": a hit mid-reaction carries on from the pose it interrupts", mc -> {
                 Config.get().reaction = style;
                 double start = Stage.freshClock();

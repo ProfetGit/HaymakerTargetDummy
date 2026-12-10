@@ -17,6 +17,7 @@ stonecutter {
             loaders.forEach { version("$mc-$it", mc).buildscript = "build.$it.gradle.kts" }
 
         target("26.3", "fabric")
+        target("26.4", "fabric")
         vcsVersion = "26.3-fabric"
     }
 }

@@ -107,8 +107,13 @@ public final class DummyEditor extends Screen {
         return false;
     }
 
+//? if >=26.4 {
+/*    @Override
+    public void extractBackground(GuiGraphicsExtractor g) {
+*///?} else {
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+//?}
         g.fill(0, 0, width, height, 0xB0101216);
     }
 
@@ -156,7 +161,12 @@ public final class DummyEditor extends Screen {
             if (in(mx, my, left + W - 78, footY(), 68, 18)) hit = this::onClose;
         }
         if (hit == null) return super.mouseClicked(event, doubleClick);
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        minecraft.getSoundManager().play(
+//? if >=26.4 {
+/*            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
+*///?} else {
+            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+//?}
         hit.run();
         return true;
     }
@@ -190,8 +200,14 @@ public final class DummyEditor extends Screen {
         }
     }
 
+//? if >=26.4 {
+/*    @Override
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+*///?} else {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+//?}
         gfx.begin(g);
         gfx.rect(left + 3, top + 3, W, H, 0x66000000);
         gfx.frame(left, top, W, H, Skin.OL);
@@ -254,6 +270,10 @@ public final class DummyEditor extends Screen {
         Quaternionf tilt = new Quaternionf().rotateX(-0.12F);
         Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(tilt);
         g.entity(state, 42, new Vector3f(0, 1.12F, 0), rotation, tilt, sx + 8, sy + 2, sx + sw + 2, sy + sh - 2);
+//? if >=26.4 {
+/*        super.extractRenderState(g);
+*///?} else {
         super.extractRenderState(g, mouseX, mouseY, a);
+//?}
     }
 }

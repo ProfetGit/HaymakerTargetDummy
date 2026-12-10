@@ -1,5 +1,6 @@
 package io.github.profetgit.whimsydummy.entity;
 
+import io.github.profetgit.whimsydummy.Sfx;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.tags.ItemTags;
 import io.github.profetgit.whimsydummy.Config;
@@ -126,7 +127,7 @@ public final class Dummy extends LivingEntity {
     }
 
     public int grip() {
-        return Mth.clamp(this.entityData.get(GRIP), 0, GRIPS - 1);
+        return Math.clamp((int) this.entityData.get(GRIP), 0, GRIPS - 1);
     }
 
     public boolean showsNumbers() {
@@ -154,7 +155,7 @@ public final class Dummy extends LivingEntity {
     }
 
     public int monster() {
-        return Mth.clamp(this.entityData.get(MONSTER), 0, MONSTERS.length - 1);
+        return Math.clamp((int) this.entityData.get(MONSTER), 0, MONSTERS.length - 1);
     }
 
     /** The mob it stands in for when an enchantment asks what it is hitting; null = just a dummy. */
@@ -167,25 +168,41 @@ public final class Dummy extends LivingEntity {
         return monster() == 1;
     }
 
+    /** What the mob it pretends to be is immune to. */
+    private boolean shrugsOff(MobEffectInstance effect) {
+        return monster() > 0 && monster() < 3 && effect.is(MobEffects.POISON)
+            || monster() == 1 && effect.is(MobEffects.REGENERATION);
+    }
+
+    //? if >=26.4 {
+    /*@Override
+    public boolean addEffect(MobEffectInstance effect, Entity source) {
+        return !shrugsOff(effect) && super.addEffect(effect, source);
+    }
+
+    @Override
+    public void forceAddEffect(MobEffectInstance effect, Entity source) {
+        if (!shrugsOff(effect)) super.forceAddEffect(effect, source);
+    }
+    *///?} else {
     @Override
     public boolean canBeAffected(MobEffectInstance effect) {
-        if (monster() > 0 && monster() < 3 && effect.is(MobEffects.POISON)) return false;
-        if (monster() == 1 && effect.is(MobEffects.REGENERATION)) return false;
-        return super.canBeAffected(effect);
+        return !shrugsOff(effect) && super.canBeAffected(effect);
     }
+    //?}
 
     /** Server: one change asked for in the editor, if this player may make it. */
     public void edit(Player player, EditPayload.Field field, int value) {
         if (this.isRemoved() || player.isSpectator() || !player.mayBuild() || player.distanceToSqr(this) > 64) return;
         switch (field) {
-            case EYES -> this.entityData.set(EYES, (byte) Mth.clamp(value, -1, Config.EYES.size() - 1));
-            case STYLE -> this.entityData.set(STYLE, (byte) Mth.clamp(value, -1, Config.REACTIONS.size() - 1));
-            case GRIP -> this.entityData.set(GRIP, (byte) Mth.clamp(value, 0, GRIPS - 1));
+            case EYES -> this.entityData.set(EYES, (byte) Math.clamp(value, -1, Config.EYES.size() - 1));
+            case STYLE -> this.entityData.set(STYLE, (byte) Math.clamp(value, -1, Config.REACTIONS.size() - 1));
+            case GRIP -> this.entityData.set(GRIP, (byte) Math.clamp(value, 0, GRIPS - 1));
             case NUMBERS -> this.entityData.set(NUMBERS, value != 0);
             case TALLY -> this.entityData.set(TALLY, value != 0);
             case PICK_UP -> pickUp(player);
             case MONSTER -> {
-                this.entityData.set(MONSTER, (byte) Mth.clamp(value, 0, MONSTERS.length - 1));
+                this.entityData.set(MONSTER, (byte) Math.clamp(value, 0, MONSTERS.length - 1));
                 this.removeAllEffects();
             }
         }
@@ -549,7 +566,7 @@ public final class Dummy extends LivingEntity {
         }
         pullArrows().forEach(arrow -> give(player, arrow));
         if (!player.hasInfiniteMaterials()) give(player, getPickResult());
-        this.playSound(SoundEvents.GRASS_PLACE, 1.0F, 0.8F);
+        this.playSound(Sfx.GRASS_PLACE, 1.0F, 0.8F);
         this.discard();
     }
 

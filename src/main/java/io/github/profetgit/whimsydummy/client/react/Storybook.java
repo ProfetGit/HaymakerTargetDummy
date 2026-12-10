@@ -1,5 +1,6 @@
 package io.github.profetgit.whimsydummy.client.react;
 
+import io.github.profetgit.whimsydummy.Sfx;
 import static io.github.profetgit.whimsydummy.client.react.DummyPose.*;
 
 import java.util.ArrayList;
@@ -105,7 +106,7 @@ final class Storybook implements ReactionStyle {
 
     @Override
     public void sounds(Impact hit, Sounds sounds) {
-        sounds.play(SoundEvents.GRASS_HIT, 0.9F, 1.5F);
+        sounds.play(Sfx.GRASS_HIT, 0.9F, 1.5F);
         if (hit.crit()) sounds.play(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.2F);
     }
 }

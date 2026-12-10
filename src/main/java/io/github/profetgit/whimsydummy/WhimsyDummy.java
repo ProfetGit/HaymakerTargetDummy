@@ -1,7 +1,12 @@
 package io.github.profetgit.whimsydummy;
 
+//? if >=26.4 {
+/*import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.StringArgument;
+*///?} else {
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+//?}
 import io.github.profetgit.whimsydummy.entity.Dummy;
 import io.github.profetgit.whimsydummy.entity.StuckArrow;
 import io.github.profetgit.whimsydummy.item.DummyItem;
@@ -78,12 +83,31 @@ public final class WhimsyDummy implements ModInitializer {
 
     private static void commands() {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
-            Commands.literal("whimsydummy").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            Commands.literal("whimsydummy").requires(Commands.hasPermission(
+                //? if >=26.4 {
+                /*net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS
+                *///?} else {
+                Commands.LEVEL_GAMEMASTERS
+                //?}
+                ))
                 .then(Commands.literal("tune")
                     .executes(c -> {
                         c.getSource().sendSuccess(() -> Component.literal("Haymaker Target Dummy: " + Config.describe()), false);
                         return 1;
                     })
+                    //? if >=26.4 {
+/*                    .then(Commands.argument("key", StringArgument.word())
+                        .then(Commands.argument("value", DoubleArgument.doubleArg(0, 1000)).executes(c -> {
+                            String name = StringArgument.getString(c, "key");
+                            double value = DoubleArgument.getDouble(c, "value");
+                            if (!Config.set(name, value)) {
+                                c.getSource().sendFailure(Component.literal("Unknown key " + name + ". " + Config.describe()));
+                                return 0;
+                            }
+                            c.getSource().sendSuccess(() -> Component.literal("Haymaker Target Dummy: " + name + " = " + value), true);
+                            return 1;
+                        }))))));
+*///?} else {
                     .then(Commands.argument("key", StringArgumentType.word())
                         .then(Commands.argument("value", DoubleArgumentType.doubleArg(0, 1000)).executes(c -> {
                             String name = StringArgumentType.getString(c, "key");
@@ -95,5 +119,6 @@ public final class WhimsyDummy implements ModInitializer {
                             c.getSource().sendSuccess(() -> Component.literal("Haymaker Target Dummy: " + name + " = " + value), true);
                             return 1;
                         }))))));
+                    //?}
     }
 }

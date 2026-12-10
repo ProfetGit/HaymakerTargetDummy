@@ -5,9 +5,15 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else {
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
@@ -17,6 +23,11 @@ import net.minecraft.world.phys.Vec3;
  * finished picture, so shader packs never darken or recolour what is on it.
  */
 final class HudPass {
+//? if >=26.4 {
+/*    private static final GuiPipeline PIPE = GuiPipeline.TEXTURED;
+*///?} else {
+    private static final RenderPipeline PIPE = RenderPipelines.GUI_TEXTURED;
+//?}
     private final GuiGraphicsExtractor g;
     /** Frame time in seconds, 0 while paused. */
     final double dt;
@@ -27,8 +38,17 @@ final class HudPass {
     }
 
     static void register(Consumer<HudPass> layer) {
+//? if >=26.4 {
+/*        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, WhimsyDummy.id("numbers"), g ->
+            layer.accept(new HudPass(g, seconds(Minecraft.getInstance().getDeltaTracker()))));
+*///?} else {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, WhimsyDummy.id("numbers"), (g, delta) ->
-            layer.accept(new HudPass(g, Minecraft.getInstance().isPaused() ? 0 : delta.getRealtimeDeltaTicks() / 20.0)));
+            layer.accept(new HudPass(g, seconds(delta))));
+//?}
+    }
+
+    private static double seconds(DeltaTracker delta) {
+        return Minecraft.getInstance().isPaused() ? 0 : delta.getRealtimeDeltaTicks() / 20.0;
     }
 
     static Vec3 eye() {
@@ -69,7 +89,7 @@ final class HudPass {
             g.pose().scale((float) scale, (float) scale);
             int x0 = -width / 2 + lead, y0 = -4;
             if (icon >= 0) {
-                g.blit(RenderPipelines.GUI_TEXTURED, ICONS, -width / 2 - 1, -6, icon * ICON, 0, ICON, ICON, ICON * 5, ICON,
+                g.blit(PIPE, ICONS, -width / 2 - 1, -6, icon * ICON, 0, ICON, ICON, ICON * 5, ICON,
                     ARGB.color(a, 0xFFFFFF));
             }
             int outline = ARGB.color(a, 0x1A0E08);
@@ -89,7 +109,7 @@ final class HudPass {
         g.pose().pushMatrix();
         g.pose().translate((float) x, (float) y);
         g.pose().scale((float) (scale * 0.6), (float) (scale * 0.6));
-        g.blit(RenderPipelines.GUI_TEXTURED, BURST, -BURST_SIZE / 2, -BURST_SIZE / 2, frame * BURST_SIZE, 0, BURST_SIZE,
+        g.blit(PIPE, BURST, -BURST_SIZE / 2, -BURST_SIZE / 2, frame * BURST_SIZE, 0, BURST_SIZE,
             BURST_SIZE, BURST_SIZE * BURST_FRAMES, BURST_SIZE, ARGB.color(a, 0xFFFFFF));
         g.pose().popMatrix();
     }

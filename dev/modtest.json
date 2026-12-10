@@ -32,11 +32,16 @@
     },
     "full": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.3-fabric:test",
+        ":26.4-fabric:test"
       ],
       "jobs": [
         {
           "mc": "26.3",
+          "loader": "fabric"
+        },
+        {
+          "mc": "26.4",
           "loader": "fabric"
         }
       ],
@@ -47,11 +52,16 @@
     },
     "release": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.3-fabric:test",
+        ":26.4-fabric:test"
       ],
       "jobs": [
         {
           "mc": "26.3",
+          "loader": "fabric"
+        },
+        {
+          "mc": "26.4",
           "loader": "fabric"
         }
       ],
@@ -145,6 +155,8 @@
             "send": [
               "gamerule spawn_mobs false",
               "tp Guest Host",
+              "execute at Host run fill ~-6 ~ ~-6 ~6 ~4 ~6 minecraft:air",
+              "execute at Host run fill ~-6 ~-1 ~-6 ~6 ~-1 ~6 minecraft:stone",
               "execute at Host run summon whimsy_dummy:dummy ~2 ~ ~"
             ]
           },
@@ -158,7 +170,7 @@
           {
             "sleep": 3,
             "send": [
-              "execute at @e[type=whimsy_dummy:dummy,limit=1] run summon minecraft:arrow ~ ~0.8 ~2 {Motion:[0d,0d,-1.5d]}"
+              "execute at @e[type=whimsy_dummy:dummy,limit=1] run summon minecraft:arrow ~ ~0.8 ~1.5 {Motion:[0d,0d,-1.5d]}"
             ]
           }
         ]

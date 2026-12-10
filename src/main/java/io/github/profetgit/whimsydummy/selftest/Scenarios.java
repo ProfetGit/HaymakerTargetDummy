@@ -43,7 +43,10 @@ final class Scenarios {
     /** Multiplayer (dev/modtest.json case `hits`): the server console hits a dummy, every client must get the numbers. */
     static Script watch() {
         List<Float> got = new ArrayList<>();
-        WhimsyDummyClient.received = hit -> got.add(hit.amount());
+        WhimsyDummyClient.received = hit -> {
+            got.add(hit.amount());
+            WhimsyDummyClient.LOG.info("[selftest] got {} {}", hit.kind(), hit.amount());
+        };
         Script s = new Script();
         s.until("two hits from the server", 20 * 600, mc -> got.size() >= 2)
             .check("the server's numbers arrived", mc -> got.subList(0, 2).equals(List.of(7.0F, 100000.0F)) ? null : got.toString())

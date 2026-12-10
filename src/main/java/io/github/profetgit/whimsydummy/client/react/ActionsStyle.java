@@ -1,11 +1,11 @@
 package io.github.profetgit.whimsydummy.client.react;
 
+import io.github.profetgit.whimsydummy.Sfx;
 import static io.github.profetgit.whimsydummy.client.react.DummyPose.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
 /** C: solid blocks on joints. A snap, one overshoot, one settle, each part a beat behind the last. No scaling. */
@@ -94,7 +94,7 @@ final class ActionsStyle implements ReactionStyle {
 
     @Override
     public void sounds(Impact hit, Sounds sounds) {
-        sounds.play(SoundEvents.GRASS_BREAK, 0.9F, 0.95F);
-        sounds.play(SoundEvents.WOOD_HIT, 0.8F, 0.6F);
+        sounds.play(Sfx.GRASS_BREAK, 0.9F, 0.95F);
+        sounds.play(Sfx.WOOD_HIT, 0.8F, 0.6F);
     }
 }

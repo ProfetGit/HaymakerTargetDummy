@@ -4,6 +4,7 @@ import io.github.profetgit.whimsydummy.Config;
 import io.github.profetgit.whimsydummy.Tune;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
 import io.github.profetgit.whimsydummy.entity.Dummy;
+import io.github.profetgit.whimsydummy.net.EditPayload;
 import io.github.profetgit.whimsydummy.net.HitPayload;
 import java.util.List;
 import java.util.function.Function;
@@ -178,13 +179,10 @@ final class RulesScene {
         s.server(server -> {
                 ServerPlayer p = Arena.player(server);
                 p.getInventory().clearContent();
-                p.setShiftKeyDown(true);
-                Dummy d = dummies(server).getFirst();
-                p.interactOn(d, InteractionHand.MAIN_HAND, new Vec3(0, 1, 0));
-                p.setShiftKeyDown(false);
+                dummies(server).getFirst().edit(p, EditPayload.Field.PICK_UP, 0);
             })
             .waitTicks(10);
-        check(s, "sneak + empty hand picks it up", server -> {
+        check(s, "pick up from the editor returns the item", server -> {
             int items = Arena.player(server).getInventory().countItem(WhimsyDummy.DUMMY_ITEM);
             return dummies(server).isEmpty() && items == 1 ? null : dummies(server).size() + " dummies, " + items + " items";
         });
@@ -196,9 +194,7 @@ final class RulesScene {
             .waitTicks(10)
             .server(server -> {
                 ServerPlayer p = Arena.player(server);
-                p.setShiftKeyDown(true);
-                p.interactOn(dummy(server), InteractionHand.MAIN_HAND, new Vec3(0, 1, 0));
-                p.setShiftKeyDown(false);
+                dummy(server).edit(p, EditPayload.Field.PICK_UP, 0);
             })
             .waitTicks(10);
         check(s, "creative pick-up just removes it", server -> {
