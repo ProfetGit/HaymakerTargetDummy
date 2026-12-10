@@ -1,5 +1,6 @@
 package io.github.profetgit.whimsydummy.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.profetgit.profetsettings.Gfx;
 import io.github.profetgit.profetsettings.Skin;
 import io.github.profetgit.whimsydummy.Config;
@@ -15,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -124,6 +126,12 @@ public final class DummyEditor extends Screen {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
+    /** Self-test: a left click on the "next" side of row {@code i}, as the game would deliver it. */
+    public boolean debugClickRow(int i) {
+        return mouseClicked(new MouseButtonEvent(left + W - 18, rowY(i) + 12,
+            new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+    }
+
     private int rowY(int i) {
         return top + HEAD + i * ROW;
     }
@@ -136,7 +144,7 @@ public final class DummyEditor extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
         Runnable hit = null;
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             for (int i = 0; i < lines.size(); i++) {
                 Line line = lines.get(i);
                 if (!in(mx, my, left + LEFT, rowY(i), W - LEFT, ROW)) continue;
