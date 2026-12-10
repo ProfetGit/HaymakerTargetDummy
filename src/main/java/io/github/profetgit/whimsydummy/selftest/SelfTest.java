@@ -25,7 +25,7 @@ public final class SelfTest {
     private static String mode = System.getProperty("whimsy_dummy.selftest.mode", "full");
     private static final List<String> RESULTS = new ArrayList<>();
     private static final boolean WARM = ModTestHook.warm();
-    private static ExecutorService writer = Executors.newFixedThreadPool(2);
+    private static ExecutorService writer = Executors.newFixedThreadPool(6);
 
     private static boolean finished = WARM;
     private static boolean leaving, keepWorld;
@@ -35,6 +35,8 @@ public final class SelfTest {
     private static int index;
     private static String captureName;
     private static int captureLeft, captureFrame;
+    /** Runs after each captured frame with the number of the next one, to set that frame up. */
+    static java.util.function.IntConsumer nextFrame;
 
     private SelfTest() {}
 
@@ -90,6 +92,7 @@ public final class SelfTest {
                 WhimsyDummyClient.LOG.warn("[selftest] frame write failed: {}", e.toString());
             }
         }));
+        if (nextFrame != null) nextFrame.accept(captureFrame);
     }
 
     static Path frame(String name) {
@@ -116,7 +119,7 @@ public final class SelfTest {
         finished = true;
         writer.shutdown();
         try {
-            writer.awaitTermination(30, TimeUnit.SECONDS);
+            writer.awaitTermination(240, TimeUnit.SECONDS);
         } catch (InterruptedException ignored) {
         }
         String json = String.format("{\"loader\":\"%s\",\"mc\":\"%s\",\"results\":[%s]}%n",
@@ -151,12 +154,13 @@ public final class SelfTest {
             mc.resizeGui();
         }
         RESULTS.clear();
-        writer = Executors.newFixedThreadPool(2);
+        writer = Executors.newFixedThreadPool(6);
         steps = null;
         index = 0;
         titleTicks = 0;
         captureName = null;
         captureLeft = captureFrame = 0;
+        nextFrame = null;
         leaving = false;
         finished = false;
         WhimsyDummyClient.LOG.info("[selftest] warm request {} out={}", request.get("id"), out);

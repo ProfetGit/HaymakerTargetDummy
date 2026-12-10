@@ -154,6 +154,12 @@
               "damage @e[type=whimsy_dummy:dummy,limit=1] 7",
               "damage @e[type=whimsy_dummy:dummy,limit=1] 100000"
             ]
+          },
+          {
+            "sleep": 3,
+            "send": [
+              "execute at @e[type=whimsy_dummy:dummy,limit=1] run summon minecraft:arrow ~ ~0.8 ~2 {Motion:[0d,0d,-1.5d]}"
+            ]
           }
         ]
       }

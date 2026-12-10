@@ -24,6 +24,10 @@ public final class DummySettings {
                 Config.EYES.stream().map(e -> t("eyes." + e)).toArray(String[]::new),
                 () -> Config.EYES.indexOf(Config.get().eyes),
                 i -> Config.get().eyes = Config.EYES.get(i), 0).preview("face"),
+            Setting.choice("reaction", t("setting.reaction"), t("setting.reaction.desc"),
+                Config.REACTIONS.stream().map(r -> t("reaction." + r)).toArray(String[]::new),
+                () -> Config.REACTIONS.indexOf(Config.get().reaction),
+                i -> Config.get().reaction = Config.REACTIONS.get(i), 2).preview("face"),
             Setting.range("numberSize", t("setting.numberSize"), t("setting.numberSize.desc"), 50, 200,
                 () -> (int) Math.round(Tune.get(Tune.NUM_SIZE) * 100),
                 v -> Config.get().tune.put(Tune.NUM_SIZE, v / 100.0), 100).format(v -> v + "%"));

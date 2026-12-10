@@ -2,9 +2,7 @@ package io.github.profetgit.whimsydummy.selftest;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.profetgit.whimsydummy.client.HitNumbers;
-import io.github.profetgit.whimsydummy.client.Sway;
 import io.github.profetgit.whimsydummy.client.WhimsyDummyClient;
-import io.github.profetgit.whimsydummy.entity.Dummy;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -12,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 
-/** Scenes `sway` (stills of the lean) and `shader` (digit contrast on the finished picture). */
+/** Scene `shader`: digit contrast on the finished picture. */
 final class LookScenes {
     private LookScenes() {}
 
@@ -36,37 +34,6 @@ final class LookScenes {
 
     private static void shot(Script s, String name) {
         s.capture(name, 1).until(name + " frame written", 200, mc -> !SelfTest.capturing());
-    }
-
-    private static Sway sway(Minecraft mc) {
-        for (var e : mc.level.entitiesForRendering()) if (e instanceof Dummy d) return Sway.of(d);
-        throw new IllegalStateException("no dummy in the client world");
-    }
-
-    static void sway(Script s) {
-        stage(s);
-        double[] seen = new double[3];
-        shot(s, "sway_0_rest");
-        hit(s, "16");
-        s.each(16, mc -> {
-            double x = sway(mc).x;
-            seen[0] = Math.min(seen[0], x);
-            seen[1] = Math.max(seen[1], x);
-        });
-        s.check("sway: leans away from the attacker, then swings back past upright", mc -> {
-            WhimsyDummyClient.LOG.info("[selftest] sway lean min {} max {} degrees", seen[0], seen[1]);
-            return seen[0] < -15 && seen[1] > 3 ? null : "lean min " + seen[0] + " max " + seen[1];
-        });
-        s.waitTicks(30);
-        s.check("sway: upright again after about a second", mc ->
-            Math.abs(sway(mc).x) < 0.01 && Math.abs(sway(mc).z) < 0.01 ? null : "lean " + sway(mc).x + " " + sway(mc).z);
-        hit(s, "16");
-        for (int i = 1; i <= 6; i++) {
-            s.waitTicks(i == 1 ? 1 : 2);
-            shot(s, "sway_" + i);
-        }
-        s.waitTicks(30);
-        shot(s, "sway_7_rest");
     }
 
     static void shader(Script s, boolean expectShaders) {

@@ -16,9 +16,10 @@ final class DummyMesh {
         PartDefinition post = root.addOrReplaceChild("post", CubeListBuilder.create()
             .texOffs(80, 27).addBox(-5, -2, -5, 10, 2, 10),
             PartPose.offset(0, 24, 0));
-        PartDefinition rootBone = root.addOrReplaceChild("root", CubeListBuilder.create()
-            .texOffs(218, 27).addBox(-2, -8, -2, 4, 6, 4),
-            PartPose.offset(0, 24, 0));
+        PartDefinition rootBone = root.addOrReplaceChild("root", CubeListBuilder.create(),
+            PartPose.offset(0, 22, 0));
+        rootBone.addOrReplaceChild("stub", CubeListBuilder.create().texOffs(218, 27).addBox(-2, -6, -2, 4, 6, 4),
+            PartPose.ZERO);
         PartDefinition body = rootBone.addOrReplaceChild("body", CubeListBuilder.create()
             .texOffs(146, 27).addBox(-5, 0, -5, 10, 1, 10)
             .texOffs(0, 0).addBox(-7, -12, -8, 14, 12, 15)
@@ -34,7 +35,7 @@ final class DummyMesh {
             .texOffs(186, 27).addBox(-4, -15, -4, 8, 2, 8)
             .texOffs(32, 50).addBox(-5, -15, -5, 3, 2, 1)
             .texOffs(0, 50).addBox(-5, -14, -7, 1, 3, 1),
-            PartPose.offset(0, -8, 0));
+            PartPose.offset(0, -6, 0));
         body.addOrReplaceChild("straw_s0", CubeListBuilder.create().texOffs(206, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),
             PartPose.offsetAndRotation(9.5F, -5, 3, -0.4363F, 0, 1.1345F));
         body.addOrReplaceChild("straw_s1", CubeListBuilder.create().texOffs(250, 41).addBox(-0.5F, -3, -0.5F, 1, 3, 1),
@@ -70,6 +71,8 @@ final class DummyMesh {
             .texOffs(130, 41).addBox(-3, -12, -3, 6, 1, 6)
             .texOffs(190, 41).addBox(-2, -13, -2, 4, 1, 4),
             PartPose.offset(0, -14, 0));
+        head.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(186, 27).addBox(-3, -2, -3, 6, 3, 6),
+            PartPose.ZERO);
         PartDefinition tuft = head.addOrReplaceChild("tuft", CubeListBuilder.create(),
             PartPose.offset(0, -13, 0));
         tuft.addOrReplaceChild("straw_t0", CubeListBuilder.create().texOffs(230, 41).addBox(-0.5F, -4, -0.5F, 1, 4, 1),

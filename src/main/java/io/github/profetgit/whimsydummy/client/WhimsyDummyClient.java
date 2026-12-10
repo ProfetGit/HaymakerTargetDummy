@@ -3,6 +3,7 @@ package io.github.profetgit.whimsydummy.client;
 import io.github.profetgit.profetsettings.ProfetSettings;
 import io.github.profetgit.whimsydummy.Config;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
+import io.github.profetgit.whimsydummy.client.react.Reaction;
 import io.github.profetgit.whimsydummy.entity.Dummy;
 import io.github.profetgit.whimsydummy.net.HitPayload;
 import java.util.function.Consumer;
@@ -38,14 +39,15 @@ public final class WhimsyDummyClient implements ClientModInitializer {
         LOG.info("Whimsy Dummy client loaded");
     }
 
-    private static void receive(Minecraft mc, HitPayload hit) {
+    /** A hit arriving from the server (the self-test also calls it with hits of its own). */
+    public static void receive(Minecraft mc, HitPayload hit) {
         if (received != null) received.accept(hit);
         if (mc.level == null || mc.player == null) return;
         // only another player's hit is "theirs": dispensers, mobs and commands count as yours
         HitNumbers.add(hit, hit.attacker() == mc.player.getId() || !(mc.level.getEntity(hit.attacker()) instanceof Player));
         if (mc.level.getEntity(hit.dummy()) instanceof Dummy dummy) {
-            Sway.of(dummy).hit(dummy.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false),
-                dummy.getX() - hit.pos().x, dummy.getZ() - hit.pos().z, hit.amount());
+            Reaction.of(dummy).hit(dummy, hit,
+                Reaction.time(dummy.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
         }
     }
 }

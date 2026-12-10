@@ -1,0 +1,127 @@
+package io.github.profetgit.whimsydummy.client.react;
+
+import io.github.profetgit.whimsydummy.Config;
+import io.github.profetgit.whimsydummy.Tune;
+import io.github.profetgit.whimsydummy.entity.Dummy;
+import io.github.profetgit.whimsydummy.net.HitPayload;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.WeakHashMap;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/** What one dummy is doing about the hits it took. Time is the entity's own age in ticks, so it pauses with the game. */
+public final class Reaction {
+    /** Self-test: when set, the time of every reaction in ticks, so captured frames are exact. */
+    public static double testTime = Double.NaN;
+
+    /** Seconds over which a new hit takes over from the motion it interrupted. */
+    private static final double BLEND = 0.12;
+    private static final double SAMPLE = 0.025;
+    private static final Map<Dummy, Reaction> ALL = new WeakHashMap<>();
+
+    private ReactionStyle style;
+    private Impact impact;
+    private double start;
+    private final DummyPose offset = new DummyPose();
+    private final DummyPose drift = new DummyPose();
+
+    private record Burst(double start, List<Chip> chips) {}
+
+    private final List<Burst> bursts = new ArrayList<>();
+
+    /** A chip and where it is now. */
+    public record Piece(Chip chip, Chip.At at) {}
+
+    public static Reaction of(Dummy dummy) {
+        return ALL.computeIfAbsent(dummy, d -> new Reaction());
+    }
+
+    public static double time(double age) {
+        return Double.isNaN(testTime) ? age : testTime;
+    }
+
+    private static ReactionStyle style(String name) {
+        return switch (name) {
+            case "storybook" -> new Storybook();
+            case "cartoon" -> new Cartoon();
+            default -> new ActionsStyle();
+        };
+    }
+
+    public void hit(Dummy dummy, HitPayload hit, double now) {
+        DummyPose current = new DummyPose(), before = new DummyPose();
+        pose(now, current);
+        pose(now - SAMPLE * 20, before);
+
+        this.impact = impact(dummy, hit);
+        this.style = style(Config.get().reaction);
+        this.start = now;
+
+        DummyPose first = new DummyPose(), second = new DummyPose();
+        style.pose(impact, 0, first);
+        style.pose(impact, SAMPLE, second);
+        for (int i = 0; i < offset.v.length; i++) {
+            float gap = current.v[i] - first.v[i];
+            // a spin is only ever unwound the short way round
+            if (i == DummyPose.SPIN) gap = Mth.wrapDegrees(gap);
+            double speed = ((current.v[i] - before.v[i]) - (second.v[i] - first.v[i])) / SAMPLE;
+            if (i == DummyPose.SPIN) speed = Mth.wrapDegrees((float) (speed * SAMPLE)) / SAMPLE;
+            offset.v[i] = i == DummyPose.DIZZY ? 0 : gap;
+            drift.v[i] = i == DummyPose.DIZZY ? 0 : (float) Math.clamp(speed, -500, 500);
+        }
+
+        Random random = new Random(impact.seed());
+        bursts.add(new Burst(now, style.chips(impact, random)));
+        if (bursts.size() > 4) bursts.removeFirst();
+        style.sounds(impact, (sound, volume, pitch) -> dummy.level().playLocalSound(dummy.getX(), dummy.getY() + 1,
+            dummy.getZ(), sound, SoundSource.NEUTRAL, volume, pitch, false));
+    }
+
+    private static Impact impact(Dummy dummy, HitPayload hit) {
+        double turn = dummy.getYRot() * Mth.DEG_TO_RAD - Math.PI;
+        Vec3 at = hit.impact().subtract(dummy.position());
+        Vec3 push = hit.push();
+        Vec3 d = push.yRot((float) turn), o = at.yRot((float) turn);
+        double x = -d.x, z = d.z, ox = -o.x, oz = o.z;
+        double side = Math.clamp((oz * x - ox * z) / 0.4, -1, 1);
+        double strength = Math.clamp(Math.sqrt(hit.amount() / Tune.get(Tune.REACT_FULL)), 0.3, Tune.get(Tune.REACT_CAP));
+        long seed = Double.hashCode(at.x * 31 + at.y * 961 + at.z * 29791) * 31L + Float.floatToIntBits(hit.amount())
+            + (hit.crit() ? 1 : 0);
+        return new Impact(x, z, at.y > 1.3, side, strength, hit.crit(), seed, at, push);
+    }
+
+    /** False when it is standing still, and {@code out} is left cleared. */
+    public boolean pose(double now, DummyPose out) {
+        out.clear();
+        if (style == null) return false;
+        double t = Math.max(0, (now - start) / 20.0), duration = style.duration(impact);
+        if (t >= duration) return false;
+        style.pose(impact, t, out);
+        float rest = (float) (1 - Curve.smooth(duration - 0.2, duration, t));
+        for (int i = 0; i < out.v.length; i++) {
+            // spins end on whole turns by themselves
+            if (i != DummyPose.SPIN && i != DummyPose.DIZZY) out.v[i] *= rest;
+        }
+        if (t < BLEND) {
+            float weight = (float) (1 - Curve.smooth(0, BLEND, t));
+            for (int i = 0; i < out.v.length; i++) out.v[i] += (offset.v[i] + drift.v[i] * (float) t) * weight;
+        }
+        return true;
+    }
+
+    public List<Piece> pieces(double now) {
+        if (bursts.isEmpty()) return List.of();
+        List<Piece> out = new ArrayList<>();
+        for (Burst burst : bursts) {
+            double t = (now - burst.start) / 20.0;
+            if (t < 0) continue;
+            for (Chip chip : burst.chips) if (!chip.over(t)) out.add(new Piece(chip, chip.at(t)));
+        }
+        bursts.removeIf(burst -> burst.chips.stream().allMatch(chip -> chip.over((now - burst.start) / 20.0)));
+        return out;
+    }
+}

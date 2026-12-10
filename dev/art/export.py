@@ -12,6 +12,7 @@ d = json.loads((HERE / "dummy.bbmodel").read_text())
 els = {e["uuid"]: e for e in d["elements"]}
 grp = {g["uuid"]: g for g in d["groups"]}
 GROUND = 24  # a LivingEntityRenderer puts the ground at model y = 24
+LIFT = 2  # the plinth's height
 TEX = (d["textures"][0]["uv_width"], d["textures"][0]["uv_height"])
 
 
@@ -48,6 +49,11 @@ for b in bones:
     off = [-(p[0] - par[0]), -(p[1] - par[1]), p[2] - par[2]]
     if not b["parent"]:
         off[1] += GROUND
+    # The post's bone pivots on top of the plinth, so the post can stretch (stub) under a hop without a gap.
+    if b["name"] == "root":
+        off[1] -= LIFT
+    if b["parent"] == "root":
+        off[1] += LIFT
     rx, ry, rz = b["rot"]
     pose = f"PartPose.offsetAndRotation({num(off[0])}, {num(off[1])}, {num(off[2])}, {rad(-rx)}, {rad(-ry)}, {rad(rz)})" if any(b["rot"]) else f"PartPose.offset({num(off[0])}, {num(off[1])}, {num(off[2])})"
     var = lambda n: "rootBone" if n == "root" else n
@@ -70,6 +76,14 @@ for b in bones:
                         f",\n            PartPose.offsetAndRotation({num(-(o[0] - p[0]))}, {num(-(o[1] - p[1]))}, {num(o[2] - p[2])}, {rad(-kx)}, {rad(-ky)}, {rad(kz)}));")
         else:
             adds.append(box(c, p))
+    if b["name"] == "root":
+        stub = "".join(a.replace(", -8, -2, 4, 6, 4)", ", -6, -2, 4, 6, 4)") for a in adds)
+        assert "-6, -2, 4, 6, 4" in stub, stub
+        kids.append(f'        rootBone.addOrReplaceChild("stub", CubeListBuilder.create(){stub},\n            PartPose.ZERO);')
+        adds = []
+    # Hidden at rest inside the sack and the head; shows when a reaction stretches the neck.
+    if b["name"] == "head":
+        kids.append('        head.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(186, 27).addBox(-3, -2, -3, 6, 3, 6),\n            PartPose.ZERO);')
     cb = "CubeListBuilder.create()" + "".join("\n            " + a for a in adds)
     lines.append(f'        PartDefinition {var(b["name"])} = {holder}.addOrReplaceChild("{b["name"]}", {cb},\n            {pose});')
     lines += kids

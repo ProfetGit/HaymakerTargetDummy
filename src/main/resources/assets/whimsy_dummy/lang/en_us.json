@@ -10,6 +10,11 @@
   "whimsy_dummy.eyes.cross": "Stitches",
   "whimsy_dummy.eyes.x": "X eyes",
   "whimsy_dummy.eyes.lids": "Heavy lids",
+  "whimsy_dummy.setting.reaction": "Reaction",
+  "whimsy_dummy.setting.reaction.desc": "How every dummy takes a hit on your screen.",
+  "whimsy_dummy.reaction.storybook": "Storybook",
+  "whimsy_dummy.reaction.cartoon": "Cartoon",
+  "whimsy_dummy.reaction.actions": "Actions & Stuff",
   "whimsy_dummy.setting.numberSize": "Number size",
   "whimsy_dummy.setting.numberSize.desc": "How big the damage numbers are."
 }

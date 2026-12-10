@@ -19,12 +19,15 @@ public final class Config {
 
     /** Client option: the face every dummy is drawn with, one of {@link #EYES}. */
     public String eyes = "cross";
+    /** Client option: how every dummy takes a hit, one of {@link #REACTIONS}. */
+    public String reaction = "actions";
     /** Server rule: vanilla's 10-tick window in which a weaker second hit does nothing. */
     public boolean iframes = false;
     /** Feel numbers (see {@link Tune}); missing keys take the defaults. */
     public Map<String, Double> tune = new LinkedHashMap<>(Tune.DEFAULTS);
 
     public static final java.util.List<String> EYES = java.util.List.of("cross", "x", "lids");
+    public static final java.util.List<String> REACTIONS = java.util.List.of("storybook", "cartoon", "actions");
 
     private static volatile Config current = new Config();
     private static long stamp = -1;
@@ -44,6 +47,7 @@ public final class Config {
             c = new Config();
         }
         if (c.eyes == null || !EYES.contains(c.eyes)) c.eyes = "cross";
+        if (c.reaction == null || !REACTIONS.contains(c.reaction)) c.reaction = "actions";
         if (c.tune == null) c.tune = new LinkedHashMap<>();
         for (var e : Tune.DEFAULTS.entrySet()) c.tune.putIfAbsent(e.getKey(), e.getValue());
         current = c;

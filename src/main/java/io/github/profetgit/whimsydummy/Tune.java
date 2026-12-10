@@ -10,15 +10,12 @@ import java.util.Map;
 public final class Tune {
     static final Map<String, Double> DEFAULTS = new LinkedHashMap<>();
 
-    /** Lean in degrees: base + per_damage * damage, at most cap. */
-    public static final String SWAY_BASE = def("sway.base", 5);
-    public static final String SWAY_PER_DAMAGE = def("sway.per_damage", 1.3);
-    public static final String SWAY_CAP = def("sway.cap", 30);
-    /** Seconds: lean out, one wobble, the whole reaction. */
-    public static final String SWAY_RISE = def("sway.rise", 0.2);
-    public static final String SWAY_PERIOD = def("sway.period", 0.4);
-    public static final String SWAY_DECAY = def("sway.decay", 3.5);
-    public static final String SWAY_LIFE = def("sway.life", 1.1);
+    /** The damage that gives a reaction its normal size, and the most any hit can scale it. */
+    public static final String REACT_FULL = def("react.full", 12);
+    public static final String REACT_CAP = def("react.cap", 1.25);
+    /** Seconds a stuck arrow stays, and the most one dummy holds. */
+    public static final String ARROW_LIFE = def("arrow.life", 30);
+    public static final String ARROW_MAX = def("arrow.max", 16);
     public static final String NUM_SIZE = def("num.size", 1.0);
     /** Seconds: pop in, stand still, the whole life. */
     public static final String NUM_PUNCH = def("num.punch", 0.1);

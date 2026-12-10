@@ -3,6 +3,7 @@ package io.github.profetgit.whimsydummy.selftest;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
 import io.github.profetgit.whimsydummy.client.WhimsyDummyClient;
 import io.github.profetgit.profetsettings.ProfetSettings;
+import io.github.profetgit.whimsydummy.entity.Dummy;
 import io.github.profetgit.whimsydummy.Config;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,8 @@ final class Scenarios {
         if (only.equals("all") || only.contains("model")) model(s);
         if (only.equals("all") || only.contains("truth")) TruthScene.add(s);
         if (only.equals("all") || only.contains("rules")) RulesScene.add(s);
-        if (only.equals("all") || only.contains("sway")) LookScenes.sway(s);
+        if (only.equals("all") || only.contains("arrows")) ArrowScene.add(s);
+        if (only.equals("all") || only.contains("reactions")) ReactionScene.add(s);
         if (only.equals("all") || only.contains("shader")) LookScenes.shader(s, only.contains("shader"));
         return s;
     }
@@ -34,8 +36,13 @@ final class Scenarios {
         WhimsyDummyClient.received = hit -> got.add(hit.amount());
         Script s = new Script();
         s.until("two hits from the server", 20 * 600, mc -> got.size() >= 2)
-            .waitTicks(100)
-            .check("the server's numbers arrived", mc -> got.equals(List.of(7.0F, 100000.0F)) ? null : got.toString());
+            .check("the server's numbers arrived", mc -> got.subList(0, 2).equals(List.of(7.0F, 100000.0F)) ? null : got.toString())
+            .until("the stuck arrow in this client's copy", 20 * 60, mc -> {
+                for (var e : mc.level.entitiesForRendering()) if (e instanceof Dummy d && d.arrows().size() == 1) return true;
+                return false;
+            })
+            .check("the arrow list arrived", mc -> null)
+            .waitTicks(100);
         return s;
     }
 

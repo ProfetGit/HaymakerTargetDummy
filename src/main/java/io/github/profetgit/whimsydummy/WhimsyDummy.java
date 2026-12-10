@@ -3,6 +3,7 @@ package io.github.profetgit.whimsydummy;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.profetgit.whimsydummy.entity.Dummy;
+import io.github.profetgit.whimsydummy.entity.StuckArrow;
 import io.github.profetgit.whimsydummy.item.DummyItem;
 import io.github.profetgit.whimsydummy.net.HitPayload;
 import net.fabricmc.api.ModInitializer;
@@ -38,6 +39,7 @@ public final class WhimsyDummy implements ModInitializer {
     @Override
     public void onInitialize() {
         Config.load();
+        StuckArrow.register();
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id("dummy"));
         DUMMY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
             EntityType.Builder.<Dummy>of(Dummy::new, MobCategory.MISC)

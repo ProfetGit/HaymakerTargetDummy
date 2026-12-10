@@ -211,11 +211,11 @@ final class RulesScene {
                 Identifier.withDefaultNamespace("tools_and_utilities")));
             return tab.contains(new ItemStack(WhimsyDummy.DUMMY_ITEM)) ? null : "not in the tab";
         });
-        s.server(server -> Arena.cmd(server, "whimsydummy tune sway.cap 31"));
+        s.server(server -> Arena.cmd(server, "whimsydummy tune react.cap 2"));
         check(s, "/whimsydummy tune changes a value", server -> {
-            double cap = Tune.get(Tune.SWAY_CAP);
-            Config.set(Tune.SWAY_CAP, 30);
-            return cap == 31 ? null : "sway.cap " + cap;
+            double cap = Tune.get(Tune.REACT_CAP);
+            Config.set(Tune.REACT_CAP, 1.25);
+            return cap == 2 ? null : "react.cap " + cap;
         });
         s.server(server -> Arena.cmd(server, "gamemode survival @a"));
     }
