@@ -1,6 +1,6 @@
 ![Haymaker Target Dummy](https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/banner.webp)
 
-![Fabric. Minecraft 26.4.](https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/tags-f3070bfb.webp)
+![Fabric. Minecraft 26.4 and 26.3.](https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/tags-638710ae.webp)
 
 ![Hit it as hard as you like: every hit shows its damage.](https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/hero.webp)
 

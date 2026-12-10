@@ -6,4 +6,4 @@
 - It reacts to each weapon, frays in a long combo and mends itself.
 - Place it on the ground, or hang it under a block as a punching bag.
 - Edit its face and weapon pose, count it as undead, spider or water mob, and turn on a DPS tally.
-- Minecraft 26.4, Fabric.
+- Minecraft 26.3 and 26.4, Fabric.

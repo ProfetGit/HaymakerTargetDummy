@@ -1,6 +1,6 @@
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/banner.webp" alt="Haymaker Target Dummy"></p>
 
-<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/tags-f3070bfb.webp" alt="Fabric. Minecraft 26.4."></p>
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/tags-638710ae.webp" alt="Fabric. Minecraft 26.4 and 26.3."></p>
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/hero.webp" alt="Hit it as hard as you like: every hit shows its damage."></p>
 
