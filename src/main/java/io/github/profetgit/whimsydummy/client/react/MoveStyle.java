@@ -212,7 +212,7 @@ final class MoveStyle implements ReactionStyle {
                 out.add(HOP, 34 * air * (1 - air) + arc(t, 0.82, 1.08, 2.2) + arc(t, 1.12, 1.28, 0.7));
                 out.add(SPIN, 360 * h * Curve.smooth(0.12, 0.68, t));
                 double slam = 0.28 * wave(t - 0.72, 0.36, 6) + 0.14 * wave(t - 1.08, 0.28, 8);
-                squash(out, 0.24 * arc(t, 0, 0.13, 1) - 0.2 * arc(t, 0.1, 0.34, 1) - 0.13 * arc(t, 0.52, 0.73, 1) + slam);
+                squash(out, 0.16 * arc(t, 0, 0.16, 1) - 0.2 * arc(t, 0.1, 0.34, 1) - 0.13 * arc(t, 0.52, 0.73, 1) + slam);
                 lean(out, hit, 14 * arc(t, 0.08, 0.55, 1) + 12 * wave(t - 0.76, 0.5, 3.5));
                 neck(out, hit, -14 * arc(t, 0.12, 0.45, 1) + 28 * wave(t - 0.75, 0.32, 4));
                 out.add(HEAD_UP, 1.2 * arc(t, 0.3, 0.66, 1) - 1.8 * arc(t, 0.73, 0.92, 1));
