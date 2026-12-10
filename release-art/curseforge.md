@@ -43,7 +43,7 @@ Free on any server. Modpacks: credit Profet and link here. No re-uploading or se
 </p>
 
 <p style="text-align: center">
-<a href="https://url-shortener.curseforge.com/Pp2BN"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner.webp" alt="Get 25% off your first month at BisectHosting" width="836"></a>
+<a href="https://url-shortener.curseforge.com/RJNPe"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner.webp" alt="Get 25% off your first month at BisectHosting" width="836"></a>
 </p>
 
 <p style="text-align: center">The BisectHosting link is an affiliate link: 25% off your first month, and I get a small commission.</p>
