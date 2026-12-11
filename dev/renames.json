@@ -1,0 +1,42 @@
+[
+ {
+  "regex": "\\bDummyRenderer\\b",
+  "to": "OldDummyRenderer",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bScenarios\\b",
+  "to": "OldScenarios",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\.resizeGui\\(\\)",
+  "to": ".resizeDisplay()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "SoundEvents\\.AXE_STRIP\\.value\\(\\)",
+  "to": "SoundEvents.AXE_STRIP",
+  "when": "<26.1"
+ },
+ {
+  "regex": "ResourceLocation\\.fromNamespaceAndPath\\(",
+  "to": "new ResourceLocation(",
+  "when": "<=1.20.1"
+ },
+ {
+  "regex": "ResourceLocation\\.withDefaultNamespace\\(",
+  "to": "new ResourceLocation(",
+  "when": "<=1.20.1"
+ },
+ {
+  "regex": "EquipmentSlot\\.Type\\.HUMANOID_ARMOR",
+  "to": "EquipmentSlot.Type.ARMOR",
+  "when": "<=1.20.1"
+ },
+ {
+  "regex": "\\bMath\\.clamp\\(",
+  "to": "net.minecraft.util.Mth.clamp(",
+  "when": "<=1.20.1"
+ }
+]

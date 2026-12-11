@@ -1,0 +1,22 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "whimsy_dummy"
+version = "${version}"
+displayName = "${name}"
+authors = "${author}"
+displayURL = "${homepage}"
+logoFile = "assets/whimsy_dummy/icon.png"
+description = '''${description}'''
+
+[[mixins]]
+config = "whimsy_dummy.mixins.json"
+
+[[dependencies.whimsy_dummy]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${mc},${mc_next})"
+ordering = "NONE"
+side = "BOTH"

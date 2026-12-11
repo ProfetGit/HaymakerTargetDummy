@@ -23,14 +23,19 @@
  "tags": {
   "rows": [
    [
-    "FABRIC"
+    "FABRIC",
+    "QUILT",
+    "NEOFORGE",
+    "FORGE"
    ],
    [
     "26.4",
-    "26.3"
+    "26.3",
+    "1.21.1",
+    "1.20.1"
    ]
   ],
-  "alt": "Fabric. Minecraft 26.4 and 26.3."
+  "alt": "Fabric, Quilt, NeoForge and Forge. Minecraft 26.4, 26.3, 1.21.1 and 1.20.1."
  },
  "clips": [
   {
@@ -108,7 +113,7 @@
   "alt": "Sneak with an empty hand to edit the face, weapon pose and numbers. Optional: DPS tally."
  },
  "install": [
-  "**Install:** put the jar in the **mods** folder, on your game and on the server. Needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).",
+  "**Install:** put the jar in the **mods** folder, on your game and on the server. On Fabric and Quilt it needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).",
   "Craft it from a hay bale, leather and two sticks."
  ],
  "license": "Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling.",

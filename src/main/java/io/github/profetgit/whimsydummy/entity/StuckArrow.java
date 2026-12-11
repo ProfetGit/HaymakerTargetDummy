@@ -1,12 +1,12 @@
 package io.github.profetgit.whimsydummy.entity;
 
-import io.github.profetgit.whimsydummy.WhimsyDummy;
 import java.util.List;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import net.minecraft.network.FriendlyByteBuf;
+//? if >=1.21 {
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+//?}
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.world.phys.Vec3;
 
@@ -17,16 +17,26 @@ import net.minecraft.world.phys.Vec3;
 public record StuckArrow(Vec3 point, Vec3 dir, Kind kind) {
     public enum Kind { PLAIN, TIPPED, SPECTRAL }
 
-    private static final StreamCodec<RegistryFriendlyByteBuf, StuckArrow> CODEC = StreamCodec.of(
-        (buf, arrow) -> {
-            write(buf, arrow.point);
-            write(buf, arrow.dir);
-            buf.writeEnum(arrow.kind);
-        },
-        buf -> new StuckArrow(read(buf), read(buf), buf.readEnum(Kind.class)));
+    private static void encode(FriendlyByteBuf buf, StuckArrow arrow) {
+        write(buf, arrow.point);
+        write(buf, arrow.dir);
+        buf.writeEnum(arrow.kind);
+    }
+
+    private static StuckArrow decode(FriendlyByteBuf buf) {
+        return new StuckArrow(read(buf), read(buf), buf.readEnum(Kind.class));
+    }
+
+//? if >=1.21 {
+    private static final StreamCodec<RegistryFriendlyByteBuf, StuckArrow> CODEC =
+        StreamCodec.of((buf, arrow) -> encode(buf, arrow), buf -> decode(buf));
 
     public static final EntityDataSerializer<List<StuckArrow>> SERIALIZER =
         EntityDataSerializer.forValueType(CODEC.apply(ByteBufCodecs.list()));
+//?} else {
+/*    public static final EntityDataSerializer<List<StuckArrow>> SERIALIZER = EntityDataSerializer.simple(
+        (buf, arrows) -> buf.writeCollection(arrows, StuckArrow::encode), buf -> buf.readList(StuckArrow::decode));
+*///?}
 
     private static void write(FriendlyByteBuf buf, Vec3 v) {
         buf.writeFloat((float) v.x);
@@ -38,7 +48,9 @@ public record StuckArrow(Vec3 point, Vec3 dir, Kind kind) {
         return new Vec3(buf.readFloat(), buf.readFloat(), buf.readFloat());
     }
 
-    public static void register() {
-        FabricEntityDataRegistry.register(WhimsyDummy.id("arrows"), SERIALIZER);
+//? if <26.1 {
+/*    public static void register() {
+        net.minecraft.network.syncher.EntityDataSerializers.registerSerializer(SERIALIZER);
     }
+*///?}
 }

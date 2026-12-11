@@ -13,11 +13,18 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
+//? if >=26.1 {
 import net.minecraft.world.item.equipment.Equippable;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+//?} else {
+/*import net.minecraft.world.item.Equipable;
+*///?}
+import io.github.profetgit.whimsydummy.platform.Platform;
 import net.minecraft.core.BlockPos;
+//? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
+//?} else {
+/*import net.minecraft.world.entity.MobType;
+*///?}
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,8 +32,14 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import io.github.profetgit.whimsydummy.net.EditPayload;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
+//? if >=26.1 {
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+//?} else {
+/*import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+*///?}
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +53,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+//? if >=26.1
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.HumanoidArm;
@@ -77,7 +91,11 @@ public final class Dummy extends LivingEntity {
     /** Hanging: blocks from its feet up to the underside it hangs from; 0 = standing on its post. */
     private static final EntityDataAccessor<Float> DROP = SynchedEntityData.defineId(Dummy.class, EntityDataSerializers.FLOAT);
     public static final String[] MONSTERS = {"none", "undead", "arthropod", "water"};
+//? if >=26.1 {
     private static final EntityType<?>[] ACTS_AS = {null, EntityTypes.ZOMBIE, EntityTypes.SPIDER, EntityTypes.COD};
+//?} else {
+/*    private static final EntityType<?>[] ACTS_AS = {null, EntityType.ZOMBIE, EntityType.SPIDER, EntityType.COD};
+*///?}
     public static final int GRIPS = 4, DEFAULT_GRIP = 3;
     /** Client: opens the editor for this dummy. */
     public static Consumer<Dummy> openEditor;
@@ -95,6 +113,34 @@ public final class Dummy extends LivingEntity {
     private Entity critBy;
     private long critTime;
 
+//? if <26.1 {
+/*    private ItemStack held;
+
+    private ItemStack held() {
+        return this.held == null ? ItemStack.EMPTY : this.held;
+    }
+
+    @Override
+    public Iterable<ItemStack> getArmorSlots() {
+        return List.of();
+    }
+
+    @Override
+    public Iterable<ItemStack> getHandSlots() {
+        return List.of(held());
+    }
+
+    @Override
+    public ItemStack getItemBySlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.MAINHAND ? held() : ItemStack.EMPTY;
+    }
+
+    @Override
+    public void setItemSlot(EquipmentSlot slot, ItemStack stack) {
+        if (slot == EquipmentSlot.MAINHAND) this.held = stack;
+    }
+*///?}
+
     public Dummy(EntityType<? extends Dummy> type, Level level) {
         super(type, level);
     }
@@ -102,12 +148,21 @@ public final class Dummy extends LivingEntity {
     public static AttributeSupplier.Builder attributes() {
         return createLivingAttributes()
             .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
-            .add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1.0);
+//? if >=1.21
+            .add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1.0)
+            ;
     }
 
+//? if >=1.21 {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
+//?} else {
+/*    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        var entityData = this.entityData;
+*///?}
         entityData.define(ARROWS, List.of());
         entityData.define(EYES, (byte) -1);
         entityData.define(STYLE, (byte) -1);
@@ -163,6 +218,18 @@ public final class Dummy extends LivingEntity {
         return ACTS_AS[monster()];
     }
 
+//? if <1.21 {
+/*    @Override
+    public MobType getMobType() {
+        return switch (monster()) {
+            case 1 -> MobType.UNDEAD;
+            case 2 -> MobType.ARTHROPOD;
+            case 3 -> MobType.WATER;
+            default -> MobType.UNDEFINED;
+        };
+    }
+*///?}
+
     @Override
     public boolean isInvertedHealAndHarm() {
         return monster() == 1;
@@ -170,8 +237,13 @@ public final class Dummy extends LivingEntity {
 
     /** What the mob it pretends to be is immune to. */
     private boolean shrugsOff(MobEffectInstance effect) {
+//? if >=1.21 {
         return monster() > 0 && monster() < 3 && effect.is(MobEffects.POISON)
             || monster() == 1 && effect.is(MobEffects.REGENERATION);
+//?} else {
+/*        return monster() > 0 && monster() < 3 && effect.getEffect() == MobEffects.POISON
+            || monster() == 1 && effect.getEffect() == MobEffects.REGENERATION;
+*///?}
     }
 
     //? if >=26.4 {
@@ -208,6 +280,7 @@ public final class Dummy extends LivingEntity {
         }
     }
 
+//? if >=26.1 {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
@@ -236,6 +309,76 @@ public final class Dummy extends LivingEntity {
         this.loose.clear();
         for (ItemStack arrow : input.listOrEmpty("Quiver", ItemStack.CODEC)) this.loose.add(arrow);
     }
+//?} else if >=1.21 {
+/*    @Override
+    public void addAdditionalSaveData(CompoundTag output) {
+        super.addAdditionalSaveData(output);
+        output.putByte("Eyes", this.entityData.get(EYES));
+        output.putByte("Style", this.entityData.get(STYLE));
+        output.putByte("Grip", this.entityData.get(GRIP));
+        output.putBoolean("Numbers", showsNumbers());
+        output.putBoolean("ShowTally", showsTally());
+        output.putByte("Monster", this.entityData.get(MONSTER));
+        output.putFloat("Drop", drop());
+        if (!held().isEmpty()) output.put("Held", held().save(this.registryAccess()));
+        ListTag kept = new ListTag();
+        this.loose.forEach(arrow -> kept.add(arrow.save(this.registryAccess())));
+        for (ItemStack arrow : this.quiver) if (!arrow.isEmpty()) kept.add(arrow.save(this.registryAccess()));
+        output.put("Quiver", kept);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(EYES, input.contains("Eyes") ? input.getByte("Eyes") : (byte) -1);
+        this.entityData.set(STYLE, input.contains("Style") ? input.getByte("Style") : (byte) -1);
+        this.entityData.set(GRIP, input.contains("Grip") ? input.getByte("Grip") : (byte) DEFAULT_GRIP);
+        this.entityData.set(NUMBERS, !input.contains("Numbers") || input.getBoolean("Numbers"));
+        this.entityData.set(TALLY, input.getBoolean("ShowTally"));
+        this.entityData.set(MONSTER, input.getByte("Monster"));
+        this.entityData.set(DROP, input.getFloat("Drop"));
+        this.held = ItemStack.parse(this.registryAccess(), input.getCompound("Held")).orElse(ItemStack.EMPTY);
+        this.loose.clear();
+        for (Tag arrow : input.getList("Quiver", Tag.TAG_COMPOUND)) {
+            ItemStack.parse(this.registryAccess(), arrow).ifPresent(this.loose::add);
+        }
+    }
+*///?} else {
+/*    @Override
+    public void addAdditionalSaveData(CompoundTag output) {
+        super.addAdditionalSaveData(output);
+        output.putByte("Eyes", this.entityData.get(EYES));
+        output.putByte("Style", this.entityData.get(STYLE));
+        output.putByte("Grip", this.entityData.get(GRIP));
+        output.putBoolean("Numbers", showsNumbers());
+        output.putBoolean("ShowTally", showsTally());
+        output.putByte("Monster", this.entityData.get(MONSTER));
+        output.putFloat("Drop", drop());
+        if (!held().isEmpty()) output.put("Held", held().save(new CompoundTag()));
+        ListTag kept = new ListTag();
+        this.loose.forEach(arrow -> kept.add(arrow.save(new CompoundTag())));
+        for (ItemStack arrow : this.quiver) if (!arrow.isEmpty()) kept.add(arrow.save(new CompoundTag()));
+        output.put("Quiver", kept);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(EYES, input.contains("Eyes") ? input.getByte("Eyes") : (byte) -1);
+        this.entityData.set(STYLE, input.contains("Style") ? input.getByte("Style") : (byte) -1);
+        this.entityData.set(GRIP, input.contains("Grip") ? input.getByte("Grip") : (byte) DEFAULT_GRIP);
+        this.entityData.set(NUMBERS, !input.contains("Numbers") || input.getBoolean("Numbers"));
+        this.entityData.set(TALLY, input.getBoolean("ShowTally"));
+        this.entityData.set(MONSTER, input.getByte("Monster"));
+        this.entityData.set(DROP, input.getFloat("Drop"));
+        this.held = ItemStack.of(input.getCompound("Held"));
+        this.loose.clear();
+        for (Tag arrow : input.getList("Quiver", Tag.TAG_COMPOUND)) {
+            ItemStack stack = ItemStack.of((CompoundTag) arrow);
+            if (!stack.isEmpty()) this.loose.add(stack);
+        }
+    }
+*///?}
 
     /** The arrows stuck in it, oldest first. */
     public List<StuckArrow> arrows() {
@@ -254,30 +397,63 @@ public final class Dummy extends LivingEntity {
             flight.normalize().yRot((float) turn), kind));
         this.arrowEnds.add(level.getGameTime() + Math.round(Tune.get(Tune.ARROW_LIFE) * 20));
         this.quiver.add(arrow.pickup == AbstractArrow.Pickup.ALLOWED
-            ? arrow.getPickupItemStackOrigin().copyWithCount(1) : ItemStack.EMPTY);
+            ? back(arrow) : ItemStack.EMPTY);
         while (list.size() > (int) Tune.get(Tune.ARROW_MAX)) {
-            list.removeFirst();
-            this.arrowEnds.removeFirst();
-            fallOut(level, this.quiver.removeFirst());
+            list.remove(0);
+            this.arrowEnds.remove(0);
+            fallOut(level, this.quiver.remove(0));
         }
         this.entityData.set(ARROWS, List.copyOf(list));
+    }
+
+//? if >=1.21 {
+    private static ItemStack back(AbstractArrow arrow) {
+        return arrow.getPickupItemStackOrigin().copyWithCount(1);
+    }
+//?} else {
+/*    // 1.20.1 keeps the arrow's item to itself: rebuilt from what it saves
+    private static ItemStack back(AbstractArrow arrow) {
+        if (arrow instanceof SpectralArrow) return new ItemStack(Items.SPECTRAL_ARROW);
+        CompoundTag saved = new CompoundTag();
+        arrow.saveWithoutId(saved);
+        if (!saved.contains("Potion") && !saved.contains("CustomPotionEffects")) return new ItemStack(Items.ARROW);
+        ItemStack tipped = new ItemStack(Items.TIPPED_ARROW);
+        for (String key : new String[] {"Potion", "CustomPotionEffects"}) {
+            if (saved.contains(key)) tipped.getOrCreateTag().put(key, saved.get(key).copy());
+        }
+        return tipped;
+    }
+*///?}
+
+    private static boolean infinite(Player player) {
+//? if >=1.21 {
+        return player.hasInfiniteMaterials();
+//?} else {
+/*        return player.getAbilities().instabuild;
+*///?}
     }
 
     private void dropArrows() {
         long now = this.level().getGameTime();
-        if (this.arrowEnds.isEmpty() || this.arrowEnds.getFirst() > now) return;
+        if (this.arrowEnds.isEmpty() || this.arrowEnds.get(0) > now) return;
         List<StuckArrow> list = new ArrayList<>(arrows());
-        while (!this.arrowEnds.isEmpty() && this.arrowEnds.getFirst() <= now) {
-            this.arrowEnds.removeFirst();
-            list.removeFirst();
-            fallOut((ServerLevel) this.level(), this.quiver.removeFirst());
+        while (!this.arrowEnds.isEmpty() && this.arrowEnds.get(0) <= now) {
+            this.arrowEnds.remove(0);
+            list.remove(0);
+            fallOut((ServerLevel) this.level(), this.quiver.remove(0));
         }
         this.entityData.set(ARROWS, List.copyOf(list));
     }
 
+//? if >=26.1 {
     private void fallOut(ServerLevel level, ItemStack arrow) {
         if (!arrow.isEmpty()) this.spawnAtLocation(level, arrow);
     }
+//?} else {
+/*    private void fallOut(ServerLevel level, ItemStack arrow) {
+        if (!arrow.isEmpty()) this.spawnAtLocation(arrow);
+    }
+*///?}
 
     /** Every arrow that can be had back, and none left stuck. */
     private List<ItemStack> pullArrows() {
@@ -296,6 +472,7 @@ public final class Dummy extends LivingEntity {
         this.critTime = this.level().getGameTime();
     }
 
+//? if >=26.1 {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         boolean hurt = super.hurtServer(level, source, damage);
@@ -307,10 +484,30 @@ public final class Dummy extends LivingEntity {
     @Override
     protected void actuallyHurt(ServerLevel level, DamageSource source, float damage) {
         float absorption = this.getAbsorptionAmount();
+//?} else {
+/*    @Override
+    public boolean hurt(DamageSource source, float damage) {
+        boolean hurt = super.hurt(source, damage);
+        if (this.level() instanceof ServerLevel level) {
+            if (!Config.get().iframes) this.invulnerableTime = 0;
+            if (hurt && source.getDirectEntity() instanceof AbstractArrow arrow) stick(level, arrow);
+        }
+        return hurt;
+    }
+
+    @Override
+    protected void actuallyHurt(DamageSource source, float damage) {
+        ServerLevel level = (ServerLevel) this.level();
+        float absorption = this.getAbsorptionAmount();
+*///?}
         this.taken = 0;
         this.counting = true;
         try {
+//? if >=26.1 {
             super.actuallyHurt(level, source, damage);
+//?} else {
+/*            super.actuallyHurt(source, damage);
+*///?}
         } finally {
             this.counting = false;
         }
@@ -341,7 +538,7 @@ public final class Dummy extends LivingEntity {
             weapon(source));
         if (sentListener != null) sentListener.accept(hit);
         if (attacker != null || direct != null) signal(level, amount, direct instanceof AbstractArrow ? 20 : 8);
-        for (ServerPlayer player : PlayerLookup.tracking(this)) ServerPlayNetworking.send(player, hit);
+        Platform.get().sendHit(this, hit);
     }
 
     /** A target block under its feet gives off a signal that grows with the hit, as if an arrow had struck it. */
@@ -375,8 +572,13 @@ public final class Dummy extends LivingEntity {
         if (!(direct instanceof LivingEntity attacker)) return HitPayload.Weapon.NONE;
         ItemStack held = attacker.getMainHandItem();
         if (held.isEmpty()) return HitPayload.Weapon.FIST;
+//? if >=1.21
         if (held.is(Items.MACE)) return HitPayload.Weapon.MACE;
+//? if >=26.1 {
         if (held.is(Items.TRIDENT) || held.is(ItemTags.SPEARS)) return HitPayload.Weapon.SPEAR;
+//?} else {
+/*        if (held.is(Items.TRIDENT)) return HitPayload.Weapon.SPEAR;
+*///?}
         if (held.is(ItemTags.SWORDS)) return HitPayload.Weapon.SWORD;
         if (held.is(ItemTags.AXES)) return HitPayload.Weapon.AXE;
         if (held.is(ItemTags.PICKAXES)) return HitPayload.Weapon.PICKAXE;
@@ -423,14 +625,34 @@ public final class Dummy extends LivingEntity {
         return flat.lengthSqr() < 1.0E-4 ? null : flat.normalize();
     }
 
+//? if >=26.1 {
     @Override
     public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
         return source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_DROWNING)
             || source.is(DamageTypeTags.IS_FREEZING) || source.is(DamageTypes.IN_FIRE)
-            || source.is(DamageTypes.CAMPFIRE) || source.is(DamageTypes.LAVA) || source.is(DamageTypes.HOT_FLOOR)
+            || source.is(DamageTypes.LAVA) || source.is(DamageTypes.HOT_FLOOR)
             || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.CACTUS) || source.is(DamageTypes.CRAMMING)
-            || source.is(DamageTypes.SWEET_BERRY_BUSH) || source.is(DamageTypes.FLY_INTO_WALL)
+            || campfire(source) || source.is(DamageTypes.SWEET_BERRY_BUSH) || source.is(DamageTypes.FLY_INTO_WALL)
             || super.isInvulnerableTo(level, source);
+    }
+//?} else {
+/*    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_DROWNING)
+            || source.is(DamageTypeTags.IS_FREEZING) || source.is(DamageTypes.IN_FIRE)
+            || source.is(DamageTypes.LAVA) || source.is(DamageTypes.HOT_FLOOR)
+            || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.CACTUS) || source.is(DamageTypes.CRAMMING)
+            || campfire(source) || source.is(DamageTypes.SWEET_BERRY_BUSH) || source.is(DamageTypes.FLY_INTO_WALL)
+            || super.isInvulnerableTo(source);
+    }
+*///?}
+
+    private static boolean campfire(DamageSource source) {
+//? if >=1.21 {
+        return source.is(DamageTypes.CAMPFIRE);
+//?} else {
+/*        return false;
+*///?}
     }
 
     @Override
@@ -462,10 +684,18 @@ public final class Dummy extends LivingEntity {
     }
 
     @Override
+//? if >=26.1 {
     public void kill(ServerLevel level) {
         for (EquipmentSlot slot : UNDRESS) {
             ItemStack worn = this.getItemBySlot(slot);
             if (!worn.isEmpty()) this.spawnAtLocation(level, worn.copy());
+//?} else {
+/*    public void kill() {
+        if (!(this.level() instanceof ServerLevel level)) return;
+        for (EquipmentSlot slot : UNDRESS) {
+            ItemStack worn = this.getItemBySlot(slot);
+            if (!worn.isEmpty()) this.spawnAtLocation(worn.copy());
+*///?}
             this.setItemSlot(slot, ItemStack.EMPTY);
         }
         pullArrows().forEach(arrow -> fallOut(level, arrow));
@@ -478,21 +708,36 @@ public final class Dummy extends LivingEntity {
     }
 
     @Override
+//? if >=26.1 {
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || !player.mayBuild() || this.isRemoved()) {
             return super.interact(player, hand, location);
         }
+//?} else {
+/*    public InteractionResult interact(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || !player.mayBuild() || this.isRemoved()) {
+            return super.interact(player, hand);
+        }
+*///?}
         ItemStack held = player.getMainHandItem();
         if (player.isSecondaryUseActive()) {
             if (held.is(Items.STICK)) {
                 if (this.level().isClientSide() && tallyReset != null) tallyReset.accept(this.getId());
                 return InteractionResult.SUCCESS;
             }
+//? if >=26.1 {
             if (!held.isEmpty()) return super.interact(player, hand, location);
+//?} else {
+/*            if (!held.isEmpty()) return super.interact(player, hand);
+*///?}
             if (this.level().isClientSide() && openEditor != null) openEditor.accept(this);
             return InteractionResult.SUCCESS;
         }
+//? if >=26.1 {
         if (held.is(Items.NAME_TAG)) return super.interact(player, hand, location);
+//?} else {
+/*        if (held.is(Items.NAME_TAG)) return super.interact(player, hand);
+*///?}
         if (held.isEmpty()) {
             // the arrows come out first, then what it holds
             if (!arrows().isEmpty()) {
@@ -515,28 +760,48 @@ public final class Dummy extends LivingEntity {
         EquipmentSlot.CHEST, EquipmentSlot.HEAD};
 
     private static boolean isArmour(ItemStack stack) {
+//? if >=26.1 {
         Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
         return equippable != null && equippable.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
+//?} else {
+/*        Equipable equippable = Equipable.get(stack);
+        return equippable != null && equippable.getEquipmentSlot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
+*///?}
     }
 
     /** Dispensers can't put armour on it either. */
+//? if >=26.1 {
     @Override
     public boolean canUseSlot(EquipmentSlot slot) {
         return slot == EquipmentSlot.MAINHAND;
     }
+//?} else {
+/*    @Override
+    public boolean canTakeItem(ItemStack stack) {
+        return false;
+    }
+*///?}
 
     private void dress(Player player, ItemStack held) {
         EquipmentSlot slot = EquipmentSlot.MAINHAND;
         if (this.level().isClientSide()) return;
         ItemStack old = this.getItemBySlot(slot).copy();
         ItemStack worn = held.copyWithCount(1);
-        if (!player.hasInfiniteMaterials()) held.shrink(1);
+        if (!infinite(player)) held.shrink(1);
         this.setItemSlot(slot, worn);
         if (!old.isEmpty()) {
             if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, old);
             else give(player, old);
         }
-        this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 1.0F, 1.0F);
+        this.playSound(equipSound(), 1.0F, 1.0F);
+    }
+
+    private static SoundEvent equipSound() {
+//? if >=1.21 {
+        return SoundEvents.ARMOR_EQUIP_GENERIC.value();
+//?} else {
+/*        return SoundEvents.ARMOR_EQUIP_GENERIC;
+*///?}
     }
 
     private boolean undress(Player player) {
@@ -546,7 +811,7 @@ public final class Dummy extends LivingEntity {
             if (!this.level().isClientSide()) {
                 this.setItemSlot(slot, ItemStack.EMPTY);
                 give(player, worn.copy());
-                this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 1.0F, 0.8F);
+                this.playSound(equipSound(), 1.0F, 0.8F);
             }
             return true;
         }
@@ -554,7 +819,11 @@ public final class Dummy extends LivingEntity {
     }
 
     private void give(Player player, ItemStack stack) {
+//? if >=26.1 {
         if (!player.getInventory().add(stack) && this.level() instanceof ServerLevel level) this.spawnAtLocation(level, stack);
+//?} else {
+/*        if (!player.getInventory().add(stack) && this.level() instanceof ServerLevel) this.spawnAtLocation(stack);
+*///?}
     }
 
     public void pickUp(Player player) {
@@ -565,7 +834,7 @@ public final class Dummy extends LivingEntity {
             this.setItemSlot(slot, ItemStack.EMPTY);
         }
         pullArrows().forEach(arrow -> give(player, arrow));
-        if (!player.hasInfiniteMaterials()) give(player, getPickResult());
+        if (!infinite(player)) give(player, getPickResult());
         this.playSound(Sfx.GRASS_PLACE, 1.0F, 0.8F);
         this.discard();
     }
@@ -573,7 +842,11 @@ public final class Dummy extends LivingEntity {
     @Override
     public ItemStack getPickResult() {
         ItemStack stack = new ItemStack(WhimsyDummy.DUMMY_ITEM);
+//? if >=1.21 {
         if (this.hasCustomName()) stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
+//?} else {
+/*        if (this.hasCustomName()) stack.setHoverName(this.getCustomName());
+*///?}
         return stack;
     }
 
@@ -594,10 +867,18 @@ public final class Dummy extends LivingEntity {
     }
 
     @Override
+//? if >=26.1 {
     protected void tickHeadTurn(float yBodyRotT) {
         this.yBodyRotO = this.yRotO;
         this.yBodyRot = this.getYRot();
     }
+//?} else {
+/*    protected float tickHeadTurn(float yBodyRotT, float walk) {
+        this.yBodyRotO = this.yRotO;
+        this.yBodyRot = this.getYRot();
+        return walk;
+    }
+*///?}
 
     @Override
     public boolean isPushable() {
@@ -618,6 +899,11 @@ public final class Dummy extends LivingEntity {
     }
 
     @Override
+//? if >=26.1 {
     public void knockback(double power, double xd, double zd, DamageSource source, float damage, boolean comesFromEffect) {
     }
+//?} else {
+/*    public void knockback(double power, double xd, double zd) {
+    }
+*///?}
 }

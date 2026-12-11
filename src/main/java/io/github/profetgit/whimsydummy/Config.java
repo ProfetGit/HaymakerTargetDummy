@@ -10,12 +10,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.profetgit.whimsydummy.platform.Platform;
 
 /** `config/whimsy_dummy.json`, re-read when the file changes (PRD §5.8). Unknown keys are kept. */
 public final class Config {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve(WhimsyDummy.ID + ".json");
+    private static final Path FILE = Platform.get().configDir().resolve(WhimsyDummy.ID + ".json");
 
     /** Client option: the face every dummy is drawn with, one of {@link #EYES}. */
     public String eyes = "cross";

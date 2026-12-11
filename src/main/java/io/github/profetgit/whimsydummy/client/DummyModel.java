@@ -5,7 +5,12 @@ import static io.github.profetgit.whimsydummy.client.react.DummyPose.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.whimsydummy.WhimsyDummy;
 import io.github.profetgit.whimsydummy.client.react.DummyPose;
+//? if >=26.1 {
 import net.minecraft.client.model.EntityModel;
+//?} else {
+/*import io.github.profetgit.whimsydummy.entity.Dummy;
+import net.minecraft.client.model.HierarchicalModel;
+*///?}
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -13,7 +18,11 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** The mesh in its rest pose ({@link DummyMesh}), and how a {@link DummyPose} moves it. */
+//? if >=26.1 {
 public final class DummyModel extends EntityModel<DummyRenderState> {
+//?} else {
+/*public final class DummyModel extends HierarchicalModel<Dummy> {
+*///?}
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(WhimsyDummy.id("dummy"), "main");
 
     /** Pixels from the post's pivot (the plinth's top) to the sack's. */
@@ -39,7 +48,10 @@ public final class DummyModel extends EntityModel<DummyRenderState> {
     final ModelPart tuft;
 
     public DummyModel(ModelPart root) {
+//? if >=26.1 {
         super(root);
+//?} else
+        /*this.whole = root;*/
         this.rootBone = root.getChild("root");
         this.post = root.getChild("post");
         this.stub = this.rootBone.getChild("stub");
@@ -50,9 +62,29 @@ public final class DummyModel extends EntityModel<DummyRenderState> {
         this.tuft = this.head.getChild("tuft");
     }
 
+//? if >=26.1 {
     @Override
     public void setupAnim(DummyRenderState state) {
         super.setupAnim(state);
+        pose(state);
+    }
+//?} else {
+/*    private final ModelPart whole;
+    DummyRenderState state = new DummyRenderState();
+
+    @Override
+    public ModelPart root() {
+        return this.whole;
+    }
+
+    @Override
+    public void setupAnim(Dummy dummy, float limbSwing, float limbSwingAmount, float age, float yRot, float xRot) {
+        this.whole.getAllParts().forEach(ModelPart::resetPose);
+        pose(this.state);
+    }
+*///?}
+
+    private void pose(DummyRenderState state) {
         boolean hanging = state.drop > 0;
         this.post.visible = !hanging;
         this.stub.visible = !hanging;

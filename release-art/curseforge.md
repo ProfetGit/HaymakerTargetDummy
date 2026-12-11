@@ -1,6 +1,6 @@
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/banner.webp" alt="Haymaker Target Dummy"></p>
 
-<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/tags-638710ae.webp" alt="Fabric. Minecraft 26.4 and 26.3."></p>
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/tags-b31f7358.webp" alt="Fabric, Quilt, NeoForge and Forge. Minecraft 26.4, 26.3, 1.21.1 and 1.20.1."></p>
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/hero.webp" alt="Hit it as hard as you like: every hit shows its damage."></p>
 
@@ -16,7 +16,7 @@
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/HaymakerTargetDummy/main/docs/page/settings-f4e99411.webp" alt="Sneak with an empty hand to edit the face, weapon pose and numbers. Optional: DPS tally."></p>
 
-**Install:** put the jar in the **mods** folder, on your game and on the server. Needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
+**Install:** put the jar in the **mods** folder, on your game and on the server. On Fabric and Quilt it needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
 
 Craft it from a hay bale, leather and two sticks.
 

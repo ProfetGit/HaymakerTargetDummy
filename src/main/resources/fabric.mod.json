@@ -15,10 +15,10 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "io.github.profetgit.whimsydummy.WhimsyDummy"
+      "io.github.profetgit.whimsydummy.platform.fabric.FabricEntry"
     ],
     "client": [
-      "io.github.profetgit.whimsydummy.client.WhimsyDummyClient"
+      "io.github.profetgit.whimsydummy.platform.fabric.FabricClientEntry"
     ]
   },
   "mixins": [
@@ -27,7 +27,7 @@
   "depends": {
     "fabricloader": ">=${fabric_loader}",
     "fabric-api": "*",
-    "minecraft": "~${mc}",
-    "java": ">=25"
+    "minecraft": "${mc_range}",
+    "java": ">=${java}"
   }
 }

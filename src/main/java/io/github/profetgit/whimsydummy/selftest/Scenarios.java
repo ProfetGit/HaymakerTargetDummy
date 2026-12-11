@@ -9,7 +9,6 @@ import io.github.profetgit.whimsydummy.entity.Dummy;
 import io.github.profetgit.whimsydummy.Config;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 
 final class Scenarios {
@@ -86,7 +85,7 @@ final class Scenarios {
     }
 
     private static void smoke(Script s) {
-        s.check("mod loaded", mc -> FabricLoader.getInstance().isModLoaded("whimsy_dummy") ? null : "whimsy_dummy not loaded")
+        s.check("mod loaded", mc -> io.github.profetgit.whimsydummy.WhimsyDummy.DUMMY != null ? null : "whimsy_dummy not loaded")
             .check("player alive", mc -> mc.player.isAlive() ? null : "player not alive")
             .capture("smoke", 1)
             .until("smoke frame written", 200, mc -> !SelfTest.capturing())

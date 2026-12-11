@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Now also for Minecraft 1.21.1 and 1.20.1 on Fabric, Quilt, NeoForge and Forge.
+- Minecraft 26.3 and 26.4 now run on NeoForge and Forge too, and 26.3 on Quilt.
+
 ## 1.0.0 — 2026-12-11
 
 - First release: a hay sack dummy that never dies and shows the damage of every hit.

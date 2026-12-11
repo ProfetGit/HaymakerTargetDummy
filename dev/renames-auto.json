@@ -1,0 +1,124 @@
+[
+ {
+  "regex": "net\\.minecraft\\.client\\.gui\\.screens\\.GenericMessageScreen\\b",
+  "to": "net.minecraft.client.gui.screens.GenericDirtMessageScreen",
+  "when": "<=1.20.1",
+  "name": "net.minecraft.client.gui.screens.GenericMessageScreen"
+ },
+ {
+  "regex": "\\bGenericMessageScreen\\b",
+  "to": "GenericDirtMessageScreen",
+  "when": "<=1.20.1",
+  "name": "GenericMessageScreen"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.model\\.object\\.projectile\\.ArrowModel\\b",
+  "to": "net.minecraft.client.model.ArrowModel",
+  "when": ">=1.21.4 <=1.21.8",
+  "name": "net.minecraft.client.model.object.projectile.ArrowModel"
+ },
+ {
+  "regex": "net\\.minecraft\\.resources\\.Identifier\\b",
+  "to": "net.minecraft.resources.ResourceLocation",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.resources.Identifier"
+ },
+ {
+  "regex": "\\bIdentifier\\b",
+  "to": "ResourceLocation",
+  "when": "<=1.21.8",
+  "name": "Identifier"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.entity\\.EntitySpawnReason\\b",
+  "to": "net.minecraft.world.entity.MobSpawnType",
+  "when": "<=1.21.1",
+  "name": "net.minecraft.world.entity.EntitySpawnReason"
+ },
+ {
+  "regex": "\\bEntitySpawnReason\\b",
+  "to": "MobSpawnType",
+  "when": "<=1.21.1",
+  "name": "EntitySpawnReason"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.entity\\.projectile\\.arrow\\.AbstractArrow\\b",
+  "to": "net.minecraft.world.entity.projectile.AbstractArrow",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.world.entity.projectile.arrow.AbstractArrow"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.entity\\.projectile\\.arrow\\.Arrow\\b",
+  "to": "net.minecraft.world.entity.projectile.Arrow",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.world.entity.projectile.arrow.Arrow"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.entity\\.projectile\\.arrow\\.SpectralArrow\\b",
+  "to": "net.minecraft.world.entity.projectile.SpectralArrow",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.world.entity.projectile.arrow.SpectralArrow"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.entity\\.projectile\\.arrow\\.ThrownTrident\\b",
+  "to": "net.minecraft.world.entity.projectile.ThrownTrident",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.world.entity.projectile.arrow.ThrownTrident"
+ },
+ {
+  "regex": "(?<=\\.|::)SPAWN_ITEM_USE\\b",
+  "to": "SPAWN_EGG",
+  "when": "<=1.21.1",
+  "name": "SPAWN_ITEM_USE",
+  "files": "^(?:DummyItem\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)addVertex\\b",
+  "to": "vertex",
+  "when": "<=1.20.1",
+  "name": "addVertex",
+  "files": "^(?:DummyRenderer\\.java|OldDummyRenderer\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)igniteForSeconds\\b",
+  "to": "setSecondsOnFire",
+  "when": "<=1.20.1",
+  "name": "igniteForSeconds",
+  "files": "^(?:TruthScene\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setColor\\b",
+  "to": "color",
+  "when": "<=1.20.1",
+  "name": "setColor",
+  "files": "^(?:DummyRenderer\\.java|OldDummyRenderer\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setNormal\\b",
+  "to": "normal",
+  "when": "<=1.20.1",
+  "name": "setNormal",
+  "files": "^(?:DummyRenderer\\.java|OldDummyRenderer\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setOverlay\\b",
+  "to": "overlayCoords",
+  "when": "<=1.20.1",
+  "name": "setOverlay",
+  "files": "^(?:DummyRenderer\\.java|OldDummyRenderer\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setUv\\b",
+  "to": "uv",
+  "when": "<=1.20.1",
+  "name": "setUv",
+  "files": "^(?:DummyRenderer\\.java|OldDummyRenderer\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)teleport\\b",
+  "to": "changeDimension",
+  "when": "<=1.21.1",
+  "name": "teleport",
+  "files": "^(?:Arena\\.java|RulesScene\\.java)$"
+ }
+]

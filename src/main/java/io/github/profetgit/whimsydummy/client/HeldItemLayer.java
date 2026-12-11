@@ -1,5 +1,6 @@
 package io.github.profetgit.whimsydummy.client;
 
+//? if >=26.1 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelPart;
@@ -8,12 +9,12 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
-/** The item at the end of the right arm. */
+// The item at the end of the right arm.
 final class HeldItemLayer extends RenderLayer<DummyRenderState, DummyModel> {
     private static final float SIZE = 1.15F;
-    /** The diagonal a tool's handle is drawn on, as the item model comes out here. */
+    // The diagonal a tool's handle is drawn on, as the item model comes out here.
     private static final Axis HANDLE = Axis.of(new org.joml.Vector3f(-1, 1, 0).normalize());
-    /** Out to the side, pointing ahead, ahead and up, half turned: yaw, roll, depth in pixels. */
+    // Out to the side, pointing ahead, ahead and up, half turned: yaw, roll, depth in pixels.
     private static final float[][] GRIPS = {{0, 0, -3}, {90, 25, 0}, {90, -5, 0}, {40, -10, -2}};
 
     HeldItemLayer(RenderLayerParent<DummyRenderState, DummyModel> parent) {
@@ -65,3 +66,4 @@ final class HeldItemLayer extends RenderLayer<DummyRenderState, DummyModel> {
         pose.popPose();
     }
 }
+//?}

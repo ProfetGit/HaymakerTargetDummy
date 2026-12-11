@@ -1,5 +1,6 @@
 package io.github.profetgit.whimsydummy.client;
 
+//? if >=26.1 {
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -36,7 +37,7 @@ import net.minecraft.resources.Identifier;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** The one place that names vanilla's entity render classes, so a port's changes land here. */
+// The one place that names vanilla's entity render classes, so a port's changes land here.
 public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRenderState, DummyModel> {
     private static final Identifier STITCHES = WhimsyDummy.id("textures/entity/dummy.png");
     private static final Identifier X_EYES = WhimsyDummy.id("textures/entity/dummy_x.png");
@@ -59,7 +60,7 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         this.addLayer(new Arrows(this, new ArrowModel(context.bakeLayer(ModelLayers.ARROW))));
     }
 
-    /** Where a stuck arrow sits on the model; the same for every dummy, so worked out once. */
+    // Where a stuck arrow sits on the model; the same for every dummy, so worked out once.
     public ArrowPlacer.Placement placement(StuckArrow arrow) {
         if (this.placements.size() > 256) this.placements.clear();
         return this.placements.computeIfAbsent(arrow, a -> ArrowPlacer.place(this.rest.root(), a));
@@ -73,7 +74,7 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         return texture(state.eyes);
     }
 
-    /** The chosen face, read every frame so the setting applies at once. */
+    // The chosen face, read every frame so the setting applies at once.
     static Identifier texture() {
         return texture(Config.get().eyes);
     }
@@ -128,7 +129,7 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         });
     }
 
-    /** Everything hanging turns about the point the rope is tied to. */
+    // Everything hanging turns about the point the rope is tied to.
     private static void swing(DummyRenderState state, PoseStack pose) {
         float angle = (float) Math.hypot(state.swingX, state.swingZ);
         if (state.drop <= 0 || angle < 1.0E-4F) return;
@@ -143,8 +144,8 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         swing(state, pose);
     }
 
-    /** A little box of straw, textured at the model's 16 pixels a block. */
-    /** A flat pixel blade, one of three on the chip texture, seen from both sides. */
+    // A little box of straw, textured at the model's 16 pixels a block.
+    // A flat pixel blade, one of three on the chip texture, seen from both sides.
     private static void chip(PoseStack.Pose pose, VertexConsumer buffer, Reaction.Piece piece, int light) {
         Chip chip = piece.chip();
         Chip.At at = piece.at();
@@ -166,7 +167,7 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         }
     }
 
-    /** The straw it has lost, lying around it; each blade always lands in the same place. */
+    // The straw it has lost, lying around it; each blade always lands in the same place.
     private static void pile(DummyRenderState state, PoseStack pose, SubmitNodeCollector collector) {
         float wear = state.wear;
         DoubleBinaryOperator ground = state.ground;
@@ -188,9 +189,9 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
     private static final Identifier FRAY1 = WhimsyDummy.id("textures/entity/fray1.png");
     private static final Identifier FRAY2 = WhimsyDummy.id("textures/entity/fray2.png");
 
-    /** The seams opening: torn cloth over the sack, and straw pushing out of it. */
+    // The seams opening: torn cloth over the sack, and straw pushing out of it.
     private static final class Fray extends RenderLayer<DummyRenderState, DummyModel> {
-        /** Where straw bursts out, in the sack's pixels, and the way it points. Opens in this order. */
+        // Where straw bursts out, in the sack's pixels, and the way it points. Opens in this order.
         private static final float[][] LEAKS = {{7.5F, -4, 3, 1, 0, 0}, {-7.5F, -6, -2, -1, 0, 0}, {2, -5, 8, 0, 0, 1},
             {-5, -3, -8, -1, 1, -1}, {6, -9, -7, 1, -1, -1}, {-3, -9, 8, 0, 0, 1}, {9, -6, -2, 1, 0, 0},
             {-9, -7, 3, -1, 0, 0}, {5, -1, 6, 1, 1, 1}, {-6, -12, 0, -1, -1, 0}, {5, -12, 3, 1, -1, 0},
@@ -231,10 +232,8 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         }
     }
 
-    /**
-     * From the tie point down into the head. Drawn as a layer so that its lower end is read off the head's own pose:
-     * whatever a reaction does to the sack, the rope goes with it.
-     */
+     // From the tie point down into the head. Drawn as a layer so that its lower end is read off the head's own pose:
+     // whatever a reaction does to the sack, the rope goes with it.
     private static final class Rope extends RenderLayer<DummyRenderState, DummyModel> {
         Rope(DummyRenderer parent) {
             super(parent);
@@ -280,7 +279,7 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
         }
     }
 
-    /** The arrows, each hanging on the part it hit so that it moves with it. */
+    // The arrows, each hanging on the part it hit so that it moves with it.
     private final class Arrows extends RenderLayer<DummyRenderState, DummyModel> {
         private final ArrowModel model;
         private final ArrowRenderState arrow = new ArrowRenderState();
@@ -327,3 +326,4 @@ public final class DummyRenderer extends LivingEntityRenderer<Dummy, DummyRender
             && (entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity);
     }
 }
+//?}

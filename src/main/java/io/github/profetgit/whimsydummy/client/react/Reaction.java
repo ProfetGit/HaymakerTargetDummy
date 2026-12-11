@@ -100,7 +100,7 @@ public final class Reaction {
         List<Chip> chips = style.chips(impact, random);
         chips.forEach(chip -> chip.over(ground));
         bursts.add(new Burst(now, chips));
-        if (bursts.size() > 4) bursts.removeFirst();
+        if (bursts.size() > 4) bursts.remove(0);
         // bigger hits ring higher
         float tier = 0.85F + 0.35F * Math.min(1, hit.amount() / 20.0F);
         style.sounds(impact, (sound, volume, pitch) -> dummy.level().playLocalSound(dummy.getX(), dummy.getY() + 1,

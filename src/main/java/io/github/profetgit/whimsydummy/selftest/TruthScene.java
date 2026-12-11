@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BiConsumer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import io.github.profetgit.whimsydummy.WhimsyDummy;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,7 +36,7 @@ final class TruthScene {
     static void add(Script s) {
         if (!registered) {
             registered = true;
-            ServerTickEvents.END_SERVER_TICK.register(TruthScene::sample);
+            WhimsyDummy.ticked = TruthScene::sample;
         }
         Arena.open(s, "survival");
         String pig = "{NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:1024d},"

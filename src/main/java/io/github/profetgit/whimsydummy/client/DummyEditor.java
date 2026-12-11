@@ -11,13 +11,17 @@ import io.github.profetgit.whimsydummy.net.HitPayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import io.github.profetgit.whimsydummy.platform.Platform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+//?} else {
+/*import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+*///?}
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -84,14 +88,20 @@ public final class DummyEditor extends Screen {
     }
 
     private void send(EditPayload.Field field, int value) {
-        ClientPlayNetworking.send(new EditPayload(dummy.getId(), field, value));
+        Platform.get().sendEdit(new EditPayload(dummy.getId(), field, value));
     }
 
     private void testHit() {
         Vec3 facing = Vec3.directionFromRotation(0, dummy.getYRot());
         Vec3 point = dummy.position().add(facing.scale(0.45)).add(0, 0.9, 0);
         Reaction.of(dummy).hit(dummy, new HitPayload(dummy.getId(), 12, HitPayload.Kind.HIT, false, -1, point, point,
-            facing.scale(-1)), Reaction.time(dummy.tickCount + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+            //? if >=26.1 {
+facing.scale(-1)), Reaction.time(dummy.tickCount + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+//?} else if >=1.21 {
+/*facing.scale(-1)), Reaction.time(dummy.tickCount + minecraft.getTimer().getGameTimeDeltaPartialTick(false)));
+*///?} else {
+/*facing.scale(-1)), Reaction.time(dummy.tickCount + minecraft.getFrameTime()));
+*///?}
     }
 
     @Override
@@ -107,25 +117,43 @@ public final class DummyEditor extends Screen {
         return false;
     }
 
-//? if >=26.4 {
+//? if <1.21 {
+/*    @Override
+    public void renderBackground(GuiGraphicsExtractor g) {
+        g.fill(0, 0, width, height, 0xB0101216);
+    }
+*///?} else if <26.1 {
+/*    @Override
+    public void renderBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        g.fill(0, 0, width, height, 0xB0101216);
+    }
+*///?} else if >=26.4 {
 /*    @Override
     public void extractBackground(GuiGraphicsExtractor g) {
+        g.fill(0, 0, width, height, 0xB0101216);
+    }
 *///?} else {
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-//?}
         g.fill(0, 0, width, height, 0xB0101216);
     }
+//?}
 
     private static boolean in(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
+//? if >=26.1 {
     /** Self-test: a left click on the "next" side of row {@code i}, as the game would deliver it. */
     public boolean debugClickRow(int i) {
         return mouseClicked(new MouseButtonEvent(left + W - 18, rowY(i) + 12,
             new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
     }
+//?} else {
+/*    public boolean debugClickRow(int i) {
+        return mouseClicked(left + W - 18, rowY(i) + 12, 0);
+    }
+*///?}
 
     private int rowY(int i) {
         return top + HEAD + i * ROW;
@@ -135,11 +163,17 @@ public final class DummyEditor extends Screen {
         return top + H - FOOT + 7;
     }
 
+//? if <26.1 {
+/*    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+*///?} else {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
+        int button = event.button();
+//?}
         Runnable hit = null;
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             for (int i = 0; i < lines.size(); i++) {
                 Line line = lines.get(i);
                 if (!in(mx, my, left + LEFT, rowY(i), W - LEFT, ROW)) continue;
@@ -160,7 +194,11 @@ public final class DummyEditor extends Screen {
             }
             if (in(mx, my, left + W - 78, footY(), 68, 18)) hit = this::onClose;
         }
+//? if <26.1 {
+/*        if (hit == null) return super.mouseClicked(mx, my, button);
+*///?} else {
         if (hit == null) return super.mouseClicked(event, doubleClick);
+//?}
         minecraft.getSoundManager().play(
 //? if >=26.4 {
 /*            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
@@ -171,6 +209,7 @@ public final class DummyEditor extends Screen {
         return true;
     }
 
+//? if >=26.1 {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (event.x() < left + LEFT) {
@@ -179,6 +218,16 @@ public final class DummyEditor extends Screen {
         }
         return super.mouseDragged(event, dx, dy);
     }
+//?} else {
+/*    @Override
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (x < left + LEFT) {
+            turn += (float) dx * 2;
+            return true;
+        }
+        return super.mouseDragged(x, y, button, dx, dy);
+    }
+*///?}
 
     private void button(int x, int y, int w, int h, boolean copper, boolean hover) {
         Skin.Accent c = Skin.accent;
@@ -204,10 +253,18 @@ public final class DummyEditor extends Screen {
 /*    @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX(), mouseY = g.mouseY();
-*///?} else {
+*///?} else if >=26.1 {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-//?}
+//?} else {
+/*    @Override
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+*///?}
+//? if >=1.21 && <26.1 {
+/*        renderBackground(g, mouseX, mouseY, a);
+*///?} else if <1.21 {
+/*        renderBackground(g);
+*///?}
         gfx.begin(g);
         gfx.rect(left + 3, top + 3, W, H, 0x66000000);
         gfx.frame(left, top, W, H, Skin.OL);
@@ -257,6 +314,7 @@ public final class DummyEditor extends Screen {
         button(left + W - 78, fy, 68, 18, true, in(mouseX, mouseY, left + W - 78, fy, 68, 18));
         label(text("done"), left + W - 78, fy + 5, 68, Skin.TXT);
 
+//? if >=26.1 {
         LivingEntityRenderState state = (LivingEntityRenderState) minecraft.getEntityRenderDispatcher().getRenderer(dummy)
             .createRenderState(dummy, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         state.shadowPieces.clear();
@@ -270,10 +328,39 @@ public final class DummyEditor extends Screen {
         Quaternionf tilt = new Quaternionf().rotateX(-0.12F);
         Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(tilt);
         g.entity(state, 42, new Vector3f(0, 1.12F, 0), rotation, tilt, sx + 8, sy + 2, sx + sw + 2, sy + sh - 2);
+//?} else if >=1.21 {
+/*        float body = dummy.yBodyRot, bodyOld = dummy.yBodyRotO;
+        dummy.yBodyRot = dummy.yBodyRotO = 180 + turn;
+        Quaternionf tilt = new Quaternionf().rotateX(-0.12F);
+        Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(tilt);
+        g.enableScissor(sx + 8, sy + 2, sx + sw + 2, sy + sh - 2);
+        DummyRenderer.preview = true;
+        InventoryScreen.renderEntityInInventory(g, sx + sw / 2.0F + 5, sy + sh / 2.0F, 42, new Vector3f(0, 1.12F, 0),
+            rotation, tilt, dummy);
+        DummyRenderer.preview = false;
+        g.disableScissor();
+        dummy.yBodyRot = body;
+        dummy.yBodyRotO = bodyOld;
+*///?} else {
+/*        float body = dummy.yBodyRot, bodyOld = dummy.yBodyRotO;
+        dummy.yBodyRot = dummy.yBodyRotO = 180 + turn;
+        Quaternionf tilt = new Quaternionf().rotateX(-0.12F);
+        Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(tilt);
+        g.enableScissor(sx + 8, sy + 2, sx + sw + 2, sy + sh - 2);
+        DummyRenderer.preview = true;
+        InventoryScreen.renderEntityInInventory(g, sx + sw / 2 + 5, sy + sh / 2 + 47, 42, rotation, tilt, dummy);
+        DummyRenderer.preview = false;
+        g.disableScissor();
+        dummy.yBodyRot = body;
+        dummy.yBodyRotO = bodyOld;
+*///?}
+
 //? if >=26.4 {
 /*        super.extractRenderState(g);
-*///?} else {
+*///?} else if >=26.1 {
         super.extractRenderState(g, mouseX, mouseY, a);
-//?}
+//?} else {
+/*        for (var child : this.children()) if (child instanceof net.minecraft.client.gui.components.Renderable r) r.render(g, mouseX, mouseY, a);
+*///?}
     }
 }

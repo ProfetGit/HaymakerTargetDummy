@@ -1,55 +1,60 @@
 package io.github.profetgit.whimsydummy.client;
 
 import io.github.profetgit.whimsydummy.Config;
-import io.github.profetgit.whimsydummy.WhimsyDummy;
 import io.github.profetgit.whimsydummy.client.react.Reaction;
 import io.github.profetgit.whimsydummy.entity.Dummy;
 import io.github.profetgit.whimsydummy.net.HitPayload;
 import java.util.function.Consumer;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
-//? if <26.4
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** Client entry. */
-public final class WhimsyDummyClient implements ClientModInitializer {
+public final class WhimsyDummyClient {
     public static final Logger LOG = LoggerFactory.getLogger("Whimsy Dummy");
     /** Self-test: sees every hit as it arrives. */
     public static Consumer<HitPayload> received;
 
-    @Override
-    public void onInitializeClient() {
-        ModelLayerRegistry.registerModelLayer(DummyModel.LAYER, DummyMesh::create);
-//? if >=26.4 {
-/*        net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER,
-            WhimsyDummy.id("dummy"), (net.minecraft.client.renderer.entity.EntityRendererProvider<io.github.profetgit.whimsydummy.entity.Dummy>) DummyRenderer::new);
-*///?} else {
-        EntityRenderers.register(WhimsyDummy.DUMMY, DummyRenderer::new);
-//?}
-        HudPass.register(pass -> {
-            Tally.draw(pass);
-            HitNumbers.draw(pass);
-        });
+    private static void hooks() {
         Dummy.tallyReset = Tally::reset;
         Dummy.openEditor = DummyEditor::open;
-        ClientPlayNetworking.registerGlobalReceiver(HitPayload.TYPE, (hit, context) -> receive(context.client(), hit));
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            Config.pollReload();
-            HitNumbers.tick();
-        });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
-            HitNumbers.clear();
-            Tally.clear();
-        });
-        LOG.info("Whimsy Dummy client loaded");
     }
+
+    private static void tick() {
+        Config.pollReload();
+        HitNumbers.tick();
+    }
+
+    private static void left() {
+        HitNumbers.clear();
+        Tally.clear();
+    }
+
+    public static void init() {
+        hooks();
+    }
+
+    public static void clientTick() {
+        tick();
+    }
+
+    public static void disconnected() {
+        left();
+    }
+
+    public static net.minecraft.client.model.geom.ModelLayerLocation layer() {
+        return DummyModel.LAYER;
+    }
+
+    public static net.minecraft.client.model.geom.builders.LayerDefinition mesh() {
+        return DummyMesh.create();
+    }
+
+    public static net.minecraft.client.renderer.entity.EntityRendererProvider<Dummy> renderer() {
+        return DummyRenderer::new;
+    }
+
 
     /** A hit arriving from the server (the self-test also calls it with hits of its own). */
     public static void receive(Minecraft mc, HitPayload hit) {
@@ -60,7 +65,13 @@ public final class WhimsyDummyClient implements ClientModInitializer {
         Tally.add(hit);
         if (mc.level.getEntity(hit.dummy()) instanceof Dummy dummy) {
             Reaction.of(dummy).hit(dummy, hit,
+//? if >=26.1 {
                 Reaction.time(dummy.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+//?} else if >=1.21 {
+/*                Reaction.time(dummy.tickCount + mc.getTimer().getGameTimeDeltaPartialTick(false)));
+*///?} else {
+/*                Reaction.time(dummy.tickCount + mc.getFrameTime()));
+*///?}
         }
     }
 }

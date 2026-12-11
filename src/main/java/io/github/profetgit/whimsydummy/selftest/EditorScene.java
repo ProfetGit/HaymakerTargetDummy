@@ -2,7 +2,7 @@ package io.github.profetgit.whimsydummy.selftest;
 
 import io.github.profetgit.whimsydummy.client.DummyEditor;
 import io.github.profetgit.whimsydummy.net.EditPayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import io.github.profetgit.whimsydummy.platform.Platform;
 
 /** Scene `editor`: the screen, and that a change reaches the server and comes back. */
 final class EditorScene {
@@ -21,8 +21,8 @@ final class EditorScene {
             .waitTicks(20);
         Stage.still(s, "editor");
         s.run(mc -> {
-                ClientPlayNetworking.send(new EditPayload(Stage.dummy(mc).getId(), EditPayload.Field.EYES, 2));
-                ClientPlayNetworking.send(new EditPayload(Stage.dummy(mc).getId(), EditPayload.Field.GRIP, 0));
+                Platform.get().sendEdit(new EditPayload(Stage.dummy(mc).getId(), EditPayload.Field.EYES, 2));
+                Platform.get().sendEdit(new EditPayload(Stage.dummy(mc).getId(), EditPayload.Field.GRIP, 0));
             })
             .waitTicks(20)
             .check("the change came back", mc -> Stage.dummy(mc).eyes() == 2 && Stage.dummy(mc).grip() == 0 ? null
@@ -46,7 +46,7 @@ final class EditorScene {
                     player.getBoundingBox().inflate(12)).get(0));
             })
             .waitTicks(30)
-            .run(mc -> ClientPlayNetworking.send(new EditPayload(Stage.dummy(mc).getId(), EditPayload.Field.MONSTER, 1)))
+            .run(mc -> Platform.get().sendEdit(new EditPayload(Stage.dummy(mc).getId(), EditPayload.Field.MONSTER, 1)))
             .waitTicks(30)
             .server(server -> {
                 var player = Arena.player(server);

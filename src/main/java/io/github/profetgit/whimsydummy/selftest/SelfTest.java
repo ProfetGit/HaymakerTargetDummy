@@ -60,7 +60,12 @@ public final class SelfTest {
                 record("boot", true, "warm client, world kept");
             } else {
                 if (WARM && !leftWorld(mc)) return;
-                if (!mc.isGameLoadFinished() || !(mc.gui.screen() instanceof TitleScreen) || ++titleTicks < 20) return;
+                if (
+//? if >=1.21 {
+                    !mc.isGameLoadFinished()
+//?} else
+                    /*mc.getOverlay() != null*/
+                    || !(mc.gui.screen() instanceof TitleScreen) || ++titleTicks < 20) return;
                 ModTestHook.audit();
                 record("boot", true, "title screen reached");
             }

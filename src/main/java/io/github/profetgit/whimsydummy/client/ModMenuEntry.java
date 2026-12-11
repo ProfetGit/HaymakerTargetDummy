@@ -1,5 +1,6 @@
 package io.github.profetgit.whimsydummy.client;
 
+//? fabric {
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 import io.github.profetgit.profetsettings.ProfetSettings;
@@ -12,3 +13,4 @@ public final class ModMenuEntry implements ModMenuApi {
         return parent -> ProfetSettings.screen(parent, WhimsyDummy.ID);
     }
 }
+//?}
