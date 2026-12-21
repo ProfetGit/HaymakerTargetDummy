@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 — 2026-12-21
+
+- Hitting the dummy no longer wears down your weapon or tool.
+
 ## 1.1.1
 
 - Now also for Minecraft 1.21.1 and 1.20.1 on Fabric, Quilt, NeoForge and Forge.

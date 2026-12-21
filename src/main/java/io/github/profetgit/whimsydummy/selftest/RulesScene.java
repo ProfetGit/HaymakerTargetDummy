@@ -115,6 +115,10 @@ final class RulesScene {
             long fire = since().stream().filter(h -> h.kind() == HitPayload.Kind.FIRE).count();
             return fire >= 3 ? null : fire + " fire numbers: " + since();
         });
+        check(s, "hitting it does not wear the sword", server -> {
+            ItemStack held = Arena.player(server).getMainHandItem();
+            return held.isEmpty() || held.getDamageValue() == 0 ? null : "durability lost: " + held.getDamageValue();
+        });
         check(s, "a knockback sword does not move it", server -> moved(dummy(server), stood));
         check(s, "mobs do not target it", server -> {
             Arena.cmd(server, "summon minecraft:iron_golem " + Arena.exact(6, 0, 6) + " {NoAI:1b,Tags:[\"wd_z\"]}");
